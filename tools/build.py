@@ -28,7 +28,7 @@ T = {
  "en": dict(
   title="Windows ISOs - PcNinja",
   desc="Clean Windows 11 Pro ISOs from PcNinja. Each ISO has three install options: Full, Basic apps or Vanilla.",
-  nav_home="PcNinja", nav_help="Remote support", nav_office="Office installer",
+  nav_home="PcNinja", nav_help="Remote support", nav_office="WinTool",
   latest="Latest", lang_line="English", size="Size", update="Offline update: March 2026", dl_iso="Download ISO",
   aio="All-in-one · needs internet", pre="Preinstalled · works offline", two="2 install options",
   opts_h="Every ISO has the same three install options", option="option", pro="Pro edition only",
@@ -41,13 +41,13 @@ T = {
   n2="Don't use Rufus options to bypass hardware checks.",
   n3="Setup logs in automatically as the local Administrator. To skip that, delete <code>autounattend.xml</code> from the ISO root.",
   n4="All-in-one installs need internet (Office and Chrome download during setup). Preinstalled images work offline.",
-  n5='Only need Office? Use the <a href="https://office.pcninja.pro/">Office Smart Installer</a>.',
+  n5='Only need Office? Use <a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update and Windows upgrades in one app.',
   older_h="Earlier versions", th_ver="Version", th_type="Type", th_size="Size", dl="Download",
-  f_home="PcNinja home", f_help="Remote support", f_office="Office installer", f_gh="GitHub"),
+  f_home="PcNinja home", f_help="Remote support", f_office="WinTool", f_gh="GitHub"),
  "es": dict(
   title="ISOs de Windows - PcNinja",
   desc="ISOs limpias de Windows 11 Pro de PcNinja. Cada ISO tiene tres opciones de instalación: Completa, Programas básicos o Vanilla.",
-  nav_home="PcNinja", nav_help="Soporte remoto", nav_office="Instalador de Office",
+  nav_home="PcNinja", nav_help="Soporte remoto", nav_office="WinTool",
   latest="Última versión", lang_line="Inglés", size="Tamaño", update="Actualización offline: marzo de 2026", dl_iso="Descargar ISO",
   aio="All-in-one · requiere internet", pre="Preinstalado · funciona sin internet", two="2 opciones de instalación",
   opts_h="Cada ISO tiene las mismas tres opciones de instalación", option="opción", pro="Solo edición Pro",
@@ -60,13 +60,13 @@ T = {
   n2="No uses las opciones de Rufus para saltarte la comprobación de hardware.",
   n3="La instalación inicia sesión automáticamente como Administrador local. Para evitarlo, borra <code>autounattend.xml</code> de la raíz de la ISO.",
   n4="Las instalaciones All-in-one necesitan internet (Office y Chrome se descargan durante la instalación). Las imágenes preinstaladas funcionan sin conexión.",
-  n5='¿Solo necesitas Office? Usa el <a href="https://office.pcninja.pro/">Office Smart Installer</a>.',
+  n5='¿Solo necesitas Office? Usa <a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update y la actualización de Windows en una sola app.',
   older_h="Versiones anteriores", th_ver="Versión", th_type="Tipo", th_size="Tamaño", dl="Descargar",
-  f_home="Inicio PcNinja", f_help="Soporte remoto", f_office="Instalador de Office", f_gh="GitHub"),
+  f_home="Inicio PcNinja", f_help="Soporte remoto", f_office="WinTool", f_gh="GitHub"),
  "he": dict(
   title="קבצי ISO של Windows - PcNinja",
   desc="קבצי ISO נקיים של Windows 11 Pro מבית PcNinja. בכל ISO יש שלוש אפשרויות התקנה: מלאה, תוכנות בסיסיות או Vanilla.",
-  nav_home="PcNinja", nav_help="תמיכה מרחוק", nav_office="מתקין Office",
+  nav_home="PcNinja", nav_help="תמיכה מרחוק", nav_office="WinTool",
   latest="הגרסה האחרונה", lang_line="אנגלית", size="גודל", update="עדכון אופליין: מרץ 2026", dl_iso="הורדת ISO",
   aio="All-in-one · דורש אינטרנט", pre="מותקן מראש · עובד בלי אינטרנט", two="2 אפשרויות התקנה",
   opts_h="בכל ISO יש אותן שלוש אפשרויות התקנה", option="אפשרות", pro="מהדורת Pro בלבד",
@@ -79,9 +79,9 @@ T = {
   n2="אל תשתמשו באפשרויות של Rufus לעקיפת בדיקות החומרה.",
   n3="ההתקנה נכנסת אוטומטית למשתמש Administrator המקומי. כדי לבטל את זה, מחקו את <code>autounattend.xml</code> מתיקיית השורש של ה-ISO.",
   n4="התקנות All-in-one צריכות אינטרנט (Office ו-Chrome יורדים במהלך ההתקנה). תמונות שמותקנות מראש עובדות בלי אינטרנט.",
-  n5='צריכים רק Office? השתמשו ב-<a href="https://office.pcninja.pro/">Office Smart Installer</a>.',
+  n5='צריכים רק Office? השתמשו ב-<a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update ושדרוג Windows באפליקציה אחת.',
   older_h="גרסאות קודמות", th_ver="גרסה", th_type="סוג", th_size="גודל", dl="הורדה",
-  f_home="PcNinja - דף הבית", f_help="תמיכה מרחוק", f_office="מתקין Office", f_gh="GitHub"),
+  f_home="PcNinja - דף הבית", f_help="תמיכה מרחוק", f_office="WinTool", f_gh="GitHub"),
 }
 LANGS = [  # code, path, dir, label, help site
     ("en", "/", "ltr", "EN", "https://help.pcninja.pro/en/", "https://www.pcninja.pro/"),
@@ -131,7 +131,7 @@ PAGE = """<!doctype html>
         <ul class="nav">
           <li><a href="{www}">{nav_home}</a></li>
           <li><a href="{help}">{nav_help}</a></li>
-          <li><a href="https://office.pcninja.pro/">{nav_office}</a></li>
+          <li><a href="https://wintool.pcninja.pro/">{nav_office}</a></li>
         </ul>
 {langs}
       </div>
@@ -202,7 +202,7 @@ PAGE = """<!doctype html>
       <ul>
         <li><a href="{www}">{f_home}</a></li>
         <li><a href="{help}">{f_help}</a></li>
-        <li><a href="https://office.pcninja.pro/">{f_office}</a></li>
+        <li><a href="https://wintool.pcninja.pro/">{f_office}</a></li>
         <li><a href="https://github.com/JavierTorresFelendler">{f_gh}</a></li>
       </ul>
     </div>
