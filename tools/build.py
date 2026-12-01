@@ -36,6 +36,8 @@ T = {
   o1="Full", o1_t="Fully working system with Office, Chrome and 7-Zip.",
   o2="Basic apps", o2_t="Windows Pro with the essential programs.",
   o3="Vanilla", o3_t="Microsoft's Windows Pro image only, nothing added.",
+  legacy="I’ve used these images for clean installs of Windows 11 on modern PCs and on older PCs with Legacy BIOS that fall outside Microsoft’s hardware requirements.",
+  support='If you downloaded a Windows image from me and need help installing or upgrading it, <a href="https://help.pcninja.pro/en/contact/">contact me for PcNinja support</a>.',
   notes_h="Before you install",
   n1="The ISO language is always English (en-US). You can add your own display language after setup in Settings &gt; Time &amp; language. A step-by-step guide is coming.",
   n2="Don't use Rufus options to bypass hardware checks.",
@@ -55,6 +57,8 @@ T = {
   o1="Completa", o1_t="Sistema totalmente funcional con Office, Chrome y 7-Zip.",
   o2="Programas básicos", o2_t="Windows Pro con los programas esenciales.",
   o3="Vanilla", o3_t="Solo la imagen de Windows Pro de Microsoft, sin nada añadido.",
+  legacy="He usado estas imágenes para instalar Windows 11 desde cero tanto en equipos modernos como en equipos antiguos con BIOS heredada (Legacy BIOS) que no cumplen los requisitos de hardware de Microsoft.",
+  support='Si descargaste una de mis imágenes de Windows y necesitas ayuda para instalar o actualizar el sistema, <a href="https://help.pcninja.pro/es/contact/">escríbeme al soporte de PcNinja</a>.',
   notes_h="Antes de instalar",
   n1="El idioma de la ISO es siempre inglés (en-US). Puedes añadir tu idioma después de instalar, en Configuración &gt; Hora e idioma. Pronto habrá una guía paso a paso.",
   n2="No uses las opciones de Rufus para saltarte la comprobación de hardware.",
@@ -74,6 +78,8 @@ T = {
   o1="מלאה", o1_t="מערכת עובדת לגמרי עם Office, 7-Zip ו-Chrome.",
   o2="תוכנות בסיסיות", o2_t="Windows Pro עם התוכנות החיוניות.",
   o3="Vanilla", o3_t="רק ה-Image של Windows Pro מ-Microsoft, בלי שום תוספת.",
+  legacy="השתמשתי באימג'ים האלה להתקנה נקייה של Windows 11 גם במחשבים חדשים וגם במחשבים ישנים עם Legacy BIOS שאינם עומדים בדרישות החומרה של Microsoft.",
+  support='אם הורדתם ממני אימג׳ של Windows ואתם צריכים עזרה בהתקנה או בשדרוג, <a href="https://help.pcninja.pro/aboutMe/contact/">אפשר לפנות אליי לתמיכה דרך PcNinja</a>.',
   notes_h="לפני ההתקנה",
   n1="שפת ה-ISO היא תמיד אנגלית (en-US). אפשר להוסיף את השפה שלכם אחרי ההתקנה, בהגדרות &gt; שעה ושפה. מדריך מפורט בדרך.",
   n2="אל תשתמשו באפשרויות של Rufus לעקיפת בדיקות החומרה.",
@@ -171,10 +177,12 @@ PAGE = """<!doctype html>
         <div class="note">
           <h2>{notes_h}</h2>
           <ul>
+            <li>{legacy}</li>
             <li>{n1}</li>
             <li>{n2}</li>
             <li>{n3}</li>
             <li>{n4}</li>
+            <li>{support}</li>
             <li>{n5}</li>
           </ul>
         </div>
