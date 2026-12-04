@@ -1,7 +1,8 @@
 """Build win11.pcninja.pro in English (/), Spanish (/es/) and Hebrew (/he/).
 
 To publish a new ISO: add a forwarding sub-domain at the registrar, move the current
-LATEST into the top of OLDER, put the new one in LATEST, then run:  python tools/build.py
+LATEST builds into the top of OLDER, put the new ones in LATEST (and LATEST_VER), then run:
+python tools/build.py
 """
 import os, re
 
@@ -10,9 +11,14 @@ SITE = "https://win11.pcninja.pro"
 
 # ---- The ISOs -------------------------------------------------------------
 # type: aio = All-in-one installer (needs internet), pre = preinstalled image (offline), two = 2 options
-LATEST = {"ver": "Windows 11 Pro 26H2", "type": "aio", "size": "8.5 GB", "url": "https://aio11.pcninja.pro"}
+# The latest version comes in two builds, shown as two cards. new=True highlights a card.
+LATEST_VER = "Windows 11 Pro 26H2"
+LATEST = [
+    {"type": "aio", "size": "8.5 GB", "url": "https://aio11.pcninja.pro", "new": False},
+    {"type": "pre", "size": "11.6 GB", "url": "https://3in11.pcninja.pro", "new": True},
+]
 OLDER = [
-    ("Windows 11 Pro 25H2 v2", "pre", "10 GB", "https://3in11.pcninja.pro"),
+    ("Windows 11 Pro 25H2 v2", "pre", "10 GB", "https://3in11pro25h2.pcninja.pro"),
     ("Windows 11 Pro 25H2 v2", "aio", "7.4 GB", "https://aio25h2v2.pcninja.pro"),
     ("Windows 11 Pro 24H2", "aio", "5 GB", "https://ninja11pro24h2.pcninja.pro"),
     ("Windows 11 Pro 24H2", "pre", "7.5 GB", "https://3in11pro24h2.pcninja.pro"),
@@ -31,6 +37,11 @@ T = {
   nav_home="PcNinja", nav_help="Remote support", nav_office="WinTool",
   latest="Latest", lang_line="English", size="Size", update="Offline update: March 2026", dl_iso="Download ISO",
   aio="All-in-one · needs internet", pre="Preinstalled · works offline", two="2 install options",
+  sum="One system, two ways to get it. <b>All-in-one</b> is smaller and downloads Office and Chrome during setup, so it needs internet. <b>Preinstalled</b> already has everything inside, is bigger, and installs without internet.",
+  new="New",
+  c_aio="All-in-one", c_aio_t="Smaller download. The programs download during setup.", c_aio_net="Needs internet during setup",
+  c_pre="Preinstalled", c_pre_t="Everything is already inside the ISO. Good for a PC without a network.", c_pre_net="Works without internet",
+  dl_aio="Download All-in-one", dl_pre="Download Preinstalled",
   opts_h="Every ISO has the same three install options", option="option", pro="Pro edition only",
   intro="Every build starts from Microsoft's official image, and I keep only the Professional edition. Home, Education and the other editions are not included.",
   o1="Full", o1_t="Fully working system with Office, Chrome and 7-Zip.",
@@ -52,6 +63,11 @@ T = {
   nav_home="PcNinja", nav_help="Soporte remoto", nav_office="WinTool",
   latest="Última versión", lang_line="Inglés", size="Tamaño", update="Actualización offline: marzo de 2026", dl_iso="Descargar ISO",
   aio="All-in-one · requiere internet", pre="Preinstalado · funciona sin internet", two="2 opciones de instalación",
+  sum="El mismo sistema, de dos formas. <b>All-in-one</b> es más pequeño y descarga Office y Chrome durante la instalación, así que necesita internet. <b>Preinstalado</b> ya trae todo dentro, es más grande y se instala sin internet.",
+  new="Nuevo",
+  c_aio="All-in-one", c_aio_t="Descarga más pequeña. Los programas se descargan durante la instalación.", c_aio_net="Requiere internet durante la instalación",
+  c_pre="Preinstalado", c_pre_t="Todo viene ya dentro de la ISO. Ideal para un equipo sin red.", c_pre_net="Funciona sin internet",
+  dl_aio="Descargar All-in-one", dl_pre="Descargar Preinstalado",
   opts_h="Cada ISO tiene las mismas tres opciones de instalación", option="opción", pro="Solo edición Pro",
   intro="Cada build parte de la imagen oficial de Microsoft y conservo solo la edición Professional. Home, Education y las demás ediciones no están incluidas.",
   o1="Completa", o1_t="Sistema totalmente funcional con Office, Chrome y 7-Zip.",
@@ -73,6 +89,11 @@ T = {
   nav_home="PcNinja", nav_help="תמיכה מרחוק", nav_office="WinTool",
   latest="הגרסה האחרונה", lang_line="אנגלית", size="גודל", update="עדכון אופליין: מרץ 2026", dl_iso="הורדת ISO",
   aio="All-in-one · דורש אינטרנט", pre="מותקן מראש · עובד בלי אינטרנט", two="2 אפשרויות התקנה",
+  sum="אותה מערכת בשתי צורות. <b>All-in-one</b> קטן יותר ומוריד את Office ו-Chrome בזמן ההתקנה, ולכן צריך אינטרנט. <b>מותקן מראש</b> מגיע עם הכול כבר בפנים, גדול יותר ומותקן בלי אינטרנט.",
+  new="חדש",
+  c_aio="All-in-one", c_aio_t="הורדה קטנה יותר. התוכנות יורדות בזמן ההתקנה.", c_aio_net="צריך אינטרנט בזמן ההתקנה",
+  c_pre="מותקן מראש", c_pre_t="הכול כבר נמצא בתוך ה-ISO. מתאים למחשב בלי רשת.", c_pre_net="עובד בלי אינטרנט",
+  dl_aio="הורדת All-in-one", dl_pre="הורדת מותקן מראש",
   opts_h="בכל ISO יש אותן שלוש אפשרויות התקנה", option="אפשרות", pro="מהדורת Pro בלבד",
   intro="כל Build שלי מתחיל מה-Image הרשמי של Microsoft, ואני משאיר בו רק את מהדורת Professional. מהדורות Home, Education ושאר המהדורות לא כלולות.",
   o1="מלאה", o1_t="מערכת עובדת לגמרי עם Office, 7-Zip ו-Chrome.",
@@ -152,11 +173,12 @@ PAGE = """<!doctype html>
         <ul class="meta">
           <li>{lang_line}</li>
           <li>{pro}</li>
-          <li>{l_type}</li>
-          <li>{size} <b class="num" dir="ltr">{l_size}</b></li>
           <li>{update}</li>
         </ul>
-        <a class="btn btn-primary" href="{l_url}">{dl_iso}</a>
+        <p class="sum">{sum}</p>
+        <div class="builds">
+{cards}
+        </div>
       </div>
     </div>
 
@@ -232,9 +254,21 @@ def main():
             '              <tr><td class="ver">%s</td><td class="type">%s</td><td class="size num">%s</td>'
             '<td class="dl"><a class="btn btn-line" href="%s">%s</a></td></tr>' % (v, t[ty], sz, url, t["dl"])
             for v, ty, sz, url in OLDER)
+        cards = "\n".join(
+            '          <div class="build%s">\n'
+            '            <h2>%s%s</h2>\n'
+            '            <p>%s</p>\n'
+            '            <ul><li>%s</li><li>%s <b class="num" dir="ltr">%s</b></li></ul>\n'
+            '            <a class="btn %s" href="%s">%s</a>\n'
+            '          </div>' % (
+                " rec" if b["new"] else "",
+                t["c_" + b["type"]], ' <span class="pill">%s</span>' % t["new"] if b["new"] else "",
+                t["c_%s_t" % b["type"]], t["c_%s_net" % b["type"]], t["size"], b["size"],
+                "btn-primary" if b["new"] else "btn-ghost", b["url"], t["dl_" + b["type"]])
+            for b in LATEST)
         html = PAGE.format(lang=code, dir=d, path=path, site=SITE, alternates=alternates, langjs=LANG_JS,
-                           langs=langs, help=help_url, www=www, rows=rows,
-                           l_ver=LATEST["ver"], l_type=t[LATEST["type"]], l_size=LATEST["size"], l_url=LATEST["url"], **t)
+                           langs=langs, help=help_url, www=www, rows=rows, cards=cards,
+                           l_ver=LATEST_VER, **t)
         dest = os.path.join(ROOT, path.strip("/"), "index.html")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         open(dest, "w", encoding="utf-8", newline="\n").write(html)
