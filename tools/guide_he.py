@@ -69,12 +69,16 @@ GUIDE = dict(
 <ol>
 <li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
 <li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
-<li><b>מכינים את ההתקנה.</b> בודקים שהתוכנות מ-SetupComplete.cmd מותקנות ונפתחות, וקוראים את <code>SetupComplete.log</code>. לפני שהמחשב נכבה, אני גם מכין את מאפייני ה-GPT של מחיצת ה-Windows שזיהיתי, כדי שהכונן יהיה מוכן כשאשף הלכידה עולה (ראו <a href="[[wds]]#capture">בעמוד של WDS</a>).</li>
-<li><b>מריצים Sysprep עם generalize, ‏OOBE וכיבוי:</b></li>
+<li><b>מכינים את ההתקנה.</b> בודקים שהתוכנות מ-SetupComplete.cmd מותקנות ונפתחות, וקוראים את <code>SetupComplete.log</code>.</li>
+<li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה.</li>
 </ol>
 [[code:sysprep]]
 <ol start="5">
-<li><b>לכידה דרך PXE.</b> כשהמחשב כבוי, אני מפעיל ב-WDS רק את ה-Capture Image שהכנתי מראש. אתחול ה-PXE הבא נכנס ישר לאשף הלכידה. לא נותנים למחשב לעלות ל-Windows מהדיסק שלו באמצע: הפעלה רגילה מתחילה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל (generalized). העמוד הבא מסביר את הלכידה.</li>
+<li><b>בודקים את מחיצת ה-Windows כשהמחשב עדיין דולק.</b> ב-DiskPart מזהים את מחיצת ה-Windows ובודקים את מאפייני ה-GPT שלה. כשצריך, אני מנקה את המאפיינים במחיצה המאומתת הזו, כדי שאשף הלכידה יראה את הכונן. מספרי הדיסק והמחיצה תלויים במחשב, והטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו. לא נוגעים במחיצות EFI, ‏MSR ו-Recovery.</li>
+</ol>
+[[code:dp_ready]]
+<ol start="6">
+<li><b>מכבים ידנית ולוכדים דרך PXE.</b> אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
 </ol>
 <div class="callout warn"><b>[[ui:warn]]</b><p>הקובץ SetupComplete.cmd נשאר ב-<code>Windows\\Setup\\Scripts</code> אחרי Sysprep, ו-Windows Setup מריץ אותו שוב בסוף ההתקנה הבאה. החליטו אם ה-Image המותקן מראש משאיר אותו, ובדקו מה הוא עושה במחשב בלי אינטרנט.</p></div>
 '''),
@@ -181,9 +185,9 @@ WDS = dict(
 <p>מחשב הייחוס עובר שני אתחולי PXE. בכל אחד מהם אני מפעיל ב-WDS רק Boot Image אחד:</p>
 <ol>
 <li><b>התקנה.</b> רק ה-Boot Image של ההתקנה מופעל. אתחול ה-WDS האוטומטי מגיע לבחירת הדיסק והמחיצה, ושם אני בוחר את היעד. ההתקנה ממשיכה עד OOBE, ושם אני נכנס ל-Audit Mode עם <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</li>
-<li><b>לכידה.</b> אחרי ש-Sysprep כיבה את המחשב המוכן, רק ה-Capture Image שהכנתי מראש מופעל. אתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
+<li><b>לכידה.</b> ב-Audit Mode אני מריץ Sysprep עם OOBE, ‏Generalize ו-Quit, ומחכה שיסתיים. כשהמחשב עדיין דולק, אני בודק ב-DiskPart את מאפייני ה-GPT של מחיצת ה-Windows, ואם צריך מנקה אותם במחיצה המאומתת הזו (ראו <a href="[[guide]]#reference">שלב 3 במדריך</a>). אחר כך אני מכבה ידנית, משאיר מופעל רק את ה-Capture Image שהכנתי מראש, ואתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
 </ol>
-<p>אני מעדיף להכין את מאפייני ה-GPT של מחיצת ה-Windows שזיהיתי לפני שהמחשב נכבה, כדי שהכונן יהיה מוכן כשאשף הלכידה עולה. באשף הלכידה:</p>
+<p>באשף הלכידה:</p>
 <ol>
 <li>בוחרים את כונן ה-Windows ללכידה.</li>
 <li>כותבים את שם ה-Image שהמשתמשים יראו, למשל <code>Windows 11 Pro Full</code>, ותיאור.</li>
@@ -192,7 +196,7 @@ WDS = dict(
 <p>התוצאה תהיה אינדקס 1 (מלאה) ב<a href="[[guide]]#assemble">שלב 5 במדריך</a>.</p>
 '''),
 ("volume", "כונן ה-Windows לא מופיע", '''
-<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים בשלבים שלמטה בסביבת הלכידה לפתרון התקלה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
+<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים כחלופה בשלבים שלמטה בסביבת הלכידה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
 <div class="tbl"><table>
 <thead><tr><th>מה diskpart מציג</th><th>סיבה סבירה</th><th>מה לעשות</th></tr></thead>
 <tbody>

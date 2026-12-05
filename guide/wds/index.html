@@ -68,9 +68,9 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
 <ol>
 <li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Capture.</b> Once Sysprep has powered off the prepared machine, only my prebuilt WDS Capture Image is enabled. The next PXE boot takes the machine directly into the Capture Wizard.</li>
+<li><b>Capture.</b> In Audit Mode I run Sysprep with OOBE, Generalize and Quit, and wait for it to finish. While the machine is still running, I check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="/guide/#reference">step 3 of the guide</a>). Then I shut it down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
 </ol>
-<p>I prefer to prepare the GPT attributes of the identified Windows partition before the machine powers off, so the volume is ready when the Capture Wizard starts. In the Capture Wizard:</p>
+<p>In the Capture Wizard:</p>
 <ol>
 <li>Choose the Windows volume to capture.</li>
 <li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
@@ -80,7 +80,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>The Windows volume is missing</h2>
-<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as troubleshooting. First find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as a fallback. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>

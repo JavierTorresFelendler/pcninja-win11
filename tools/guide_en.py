@@ -70,12 +70,16 @@ GUIDE = dict(
 <ol>
 <li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
-<li><b>Prepare the installation.</b> Check that the apps from SetupComplete.cmd are installed and open, and read <code>SetupComplete.log</code>. Before the machine powers off, I also prepare the GPT attributes of the identified Windows partition, so the volume is ready when the Capture Wizard starts (see <a href="[[wds]]#capture">the WDS page</a>).</li>
-<li><b>Sysprep with generalize, OOBE and shutdown:</b></li>
+<li><b>Prepare the installation.</b> Check that the apps from SetupComplete.cmd are installed and open, and read <code>SetupComplete.log</code>.</li>
+<li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully.</li>
 </ol>
 [[code:sysprep]]
 <ol start="5">
-<li><b>Capture over PXE.</b> With the machine powered off, I enable only my prebuilt WDS Capture Image. The next PXE boot goes straight into the Capture Wizard. Do not let the machine start Windows from its disk in between: a normal start begins the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
+<li><b>Check the Windows partition while the machine is still running.</b> In DiskPart, identify the Windows partition and inspect its GPT attributes. When needed, I clear the attributes on that verified partition, so the Capture Wizard can see the volume. Disk and partition numbers depend on the machine, and the text after the arrows is a note, not something to type. Leave the EFI, MSR and Recovery partitions alone.</li>
+</ol>
+[[code:dp_ready]]
+<ol start="6">
+<li><b>Shut down by hand, then capture over PXE.</b> I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
 </ol>
 <div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd is still in <code>Windows\\Setup\\Scripts</code> after Sysprep, and Windows Setup runs it again at the end of the next deployment. Decide whether the Preinstalled image keeps it, and test what it does on a machine without internet.</p></div>
 '''),
@@ -182,9 +186,9 @@ WDS = dict(
 <p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
 <ol>
 <li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Capture.</b> Once Sysprep has powered off the prepared machine, only my prebuilt WDS Capture Image is enabled. The next PXE boot takes the machine directly into the Capture Wizard.</li>
+<li><b>Capture.</b> In Audit Mode I run Sysprep with OOBE, Generalize and Quit, and wait for it to finish. While the machine is still running, I check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="[[guide]]#reference">step 3 of the guide</a>). Then I shut it down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
 </ol>
-<p>I prefer to prepare the GPT attributes of the identified Windows partition before the machine powers off, so the volume is ready when the Capture Wizard starts. In the Capture Wizard:</p>
+<p>In the Capture Wizard:</p>
 <ol>
 <li>Choose the Windows volume to capture.</li>
 <li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
@@ -193,7 +197,7 @@ WDS = dict(
 <p>The result becomes index 1 (Full) in <a href="[[guide]]#assemble">step 5 of the guide</a>.</p>
 '''),
 ("volume", "The Windows volume is missing", '''
-<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as troubleshooting. First find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as a fallback. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>

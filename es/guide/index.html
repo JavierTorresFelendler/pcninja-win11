@@ -200,12 +200,28 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <ol>
 <li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
 <li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
-<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>. Antes de que el equipo se apague, preparo también los atributos GPT de la partición de Windows identificada, para que el volumen esté listo cuando empiece el asistente de captura (ver <a href="/es/guide/wds/#capture">la página de WDS</a>).</li>
-<li><b>Sysprep con generalize, OOBE y apagado:</b></li>
+<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>.</li>
+<li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente.</li>
 </ol>
-<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown</code></pre></figure>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
+rem Wait for Sysprep to finish. If it fails, read:
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log</code></pre></figure>
 <ol start="5">
-<li><b>Captura por PXE.</b> Con el equipo apagado, habilito solo mi imagen de captura de WDS ya preparada. El siguiente arranque PXE entra directamente en el asistente de captura. No dejes que el equipo inicie Windows desde su disco entre medias: un inicio normal empieza la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
+<li><b>Revisa la partición de Windows con el equipo todavía encendido.</b> En DiskPart, identifica la partición de Windows y examina sus atributos GPT. Cuando hace falta, borro los atributos de esa partición verificada, para que el asistente de captura vea el volumen. Los números de disco y de partición dependen del equipo, y el texto después de las flechas es una nota: no lo escribas. No toques las particiones EFI, MSR y de recuperación.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), after Sysprep /quit, Windows still running</figcaption><pre dir="ltr"><code>diskpart
+list disk
+select disk 0            &lt;- the disk you identified; 0 is only an example
+list partition
+select partition 3       &lt;- the Windows partition you identified; 3 is only an example
+detail partition         &lt;- check Type, size, the C: volume and the GPT attributes
+gpt attributes=0x0000000000000000   &lt;- only if needed, only on this verified partition
+detail partition
+exit
+
+shutdown /s /t 0         &lt;- then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
+<ol start="6">
+<li><b>Apaga a mano y captura por PXE.</b> Dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
 </ol>
 <div class="callout warn"><b>Comprueba esto</b><p>SetupComplete.cmd sigue en <code>Windows\Setup\Scripts</code> después de Sysprep, y Windows Setup lo vuelve a ejecutar al final de la siguiente instalación. Decide si la imagen Preinstalada lo conserva, y prueba lo que hace en un equipo sin internet.</p></div>
         </section>

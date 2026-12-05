@@ -69,12 +69,16 @@ GUIDE = dict(
 <ol>
 <li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
 <li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
-<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>. Antes de que el equipo se apague, preparo también los atributos GPT de la partición de Windows identificada, para que el volumen esté listo cuando empiece el asistente de captura (ver <a href="[[wds]]#capture">la página de WDS</a>).</li>
-<li><b>Sysprep con generalize, OOBE y apagado:</b></li>
+<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>.</li>
+<li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente.</li>
 </ol>
 [[code:sysprep]]
 <ol start="5">
-<li><b>Captura por PXE.</b> Con el equipo apagado, habilito solo mi imagen de captura de WDS ya preparada. El siguiente arranque PXE entra directamente en el asistente de captura. No dejes que el equipo inicie Windows desde su disco entre medias: un inicio normal empieza la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
+<li><b>Revisa la partición de Windows con el equipo todavía encendido.</b> En DiskPart, identifica la partición de Windows y examina sus atributos GPT. Cuando hace falta, borro los atributos de esa partición verificada, para que el asistente de captura vea el volumen. Los números de disco y de partición dependen del equipo, y el texto después de las flechas es una nota: no lo escribas. No toques las particiones EFI, MSR y de recuperación.</li>
+</ol>
+[[code:dp_ready]]
+<ol start="6">
+<li><b>Apaga a mano y captura por PXE.</b> Dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
 </ol>
 <div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd sigue en <code>Windows\\Setup\\Scripts</code> después de Sysprep, y Windows Setup lo vuelve a ejecutar al final de la siguiente instalación. Decide si la imagen Preinstalada lo conserva, y prueba lo que hace en un equipo sin internet.</p></div>
 '''),
@@ -181,9 +185,9 @@ WDS = dict(
 <p>El equipo de referencia pasa por dos arranques PXE. Para cada uno habilito solo una imagen de arranque en WDS:</p>
 <ol>
 <li><b>Despliegue.</b> Solo está habilitada la imagen de arranque de despliegue. El arranque desatendido de WDS llega a la selección de disco y partición, donde elijo el destino. La instalación continúa hasta OOBE, donde entro en modo auditoría con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Captura.</b> Cuando Sysprep ha apagado el equipo preparado, solo está habilitada mi imagen de captura de WDS ya preparada. El siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
+<li><b>Captura.</b> En modo auditoría ejecuto Sysprep con OOBE, Generalize y Quit, y espero a que termine. Con el equipo todavía encendido, reviso en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="[[guide]]#reference">el paso 3 de la guía</a>). Después lo apago a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
 </ol>
-<p>Prefiero preparar los atributos GPT de la partición de Windows identificada antes de que el equipo se apague, para que el volumen esté listo cuando empiece el asistente de captura. En el asistente de captura:</p>
+<p>En el asistente de captura:</p>
 <ol>
 <li>Elige el volumen de Windows que vas a capturar.</li>
 <li>Escribe el nombre de imagen que verán los usuarios, por ejemplo <code>Windows 11 Pro Full</code>, y una descripción.</li>
@@ -192,7 +196,7 @@ WDS = dict(
 <p>El resultado será el índice 1 (Completa) en <a href="[[guide]]#assemble">el paso 5 de la guía</a>.</p>
 '''),
 ("volume", "No aparece el volumen de Windows", '''
-<p>Si el asistente sigue sin mostrar el volumen de Windows, usa los pasos de abajo en el entorno de captura para solucionarlo. Averigua primero cuál de estos dos problemas tienes:</p>
+<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo en el entorno de captura. Averigua primero cuál de estos dos problemas tienes:</p>
 <div class="tbl"><table>
 <thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
 <tbody>

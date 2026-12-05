@@ -92,7 +92,21 @@ echo   exit code %ERRORLEVEL%>>"%LOG%"'''),
   <Display Level="None" AcceptEULA="TRUE" />
 </Configuration>'''),
 
-"sysprep": ("Command Prompt (admin), in Audit Mode", r'''%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown'''),
+"sysprep": ("Command Prompt (admin), in Audit Mode", r'''%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
+rem Wait for Sysprep to finish. If it fails, read:
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log'''),
+
+"dp_ready": ("Command Prompt (admin), after Sysprep /quit, Windows still running", r'''diskpart
+list disk
+select disk 0            <- the disk you identified; 0 is only an example
+list partition
+select partition 3       <- the Windows partition you identified; 3 is only an example
+detail partition         <- check Type, size, the C: volume and the GPT attributes
+gpt attributes=0x0000000000000000   <- only if needed, only on this verified partition
+detail partition
+exit
+
+shutdown /s /t 0         <- then PXE-boot into the Capture Wizard, not from the disk'''),
 
 "assemble": ("PowerShell (admin)", r'''# Index 1 (Full): the WDS capture becomes the combined master as it is
 Copy-Item "$Work\capture-full.wim" "$Work\3in1.wim"

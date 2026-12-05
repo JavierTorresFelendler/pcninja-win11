@@ -68,9 +68,9 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <p>El equipo de referencia pasa por dos arranques PXE. Para cada uno habilito solo una imagen de arranque en WDS:</p>
 <ol>
 <li><b>Despliegue.</b> Solo está habilitada la imagen de arranque de despliegue. El arranque desatendido de WDS llega a la selección de disco y partición, donde elijo el destino. La instalación continúa hasta OOBE, donde entro en modo auditoría con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Captura.</b> Cuando Sysprep ha apagado el equipo preparado, solo está habilitada mi imagen de captura de WDS ya preparada. El siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
+<li><b>Captura.</b> En modo auditoría ejecuto Sysprep con OOBE, Generalize y Quit, y espero a que termine. Con el equipo todavía encendido, reviso en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="/es/guide/#reference">el paso 3 de la guía</a>). Después lo apago a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
 </ol>
-<p>Prefiero preparar los atributos GPT de la partición de Windows identificada antes de que el equipo se apague, para que el volumen esté listo cuando empiece el asistente de captura. En el asistente de captura:</p>
+<p>En el asistente de captura:</p>
 <ol>
 <li>Elige el volumen de Windows que vas a capturar.</li>
 <li>Escribe el nombre de imagen que verán los usuarios, por ejemplo <code>Windows 11 Pro Full</code>, y una descripción.</li>
@@ -80,7 +80,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>No aparece el volumen de Windows</h2>
-<p>Si el asistente sigue sin mostrar el volumen de Windows, usa los pasos de abajo en el entorno de captura para solucionarlo. Averigua primero cuál de estos dos problemas tienes:</p>
+<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo en el entorno de captura. Averigua primero cuál de estos dos problemas tienes:</p>
 <div class="tbl"><table>
 <thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
 <tbody>
