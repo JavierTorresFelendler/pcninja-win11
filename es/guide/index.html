@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo creo los medios de instalación de Windows 11 - Guía técnica de PcNinja</title>
+  <meta name="description" content="Paso a paso: exportar Windows 11 Pro con DISM, añadir programas con SetupComplete.cmd, Sysprep y captura con WDS, un WIM de tres índices, imágenes divididas para FAT32 y una ISO BIOS/UEFI con Oscdimg.">
+  <link rel="canonical" href="https://win11.pcninja.pro/es/guide/">
+  <link rel="alternate" hreflang="en" href="https://win11.pcninja.pro/guide/">
+  <link rel="alternate" hreflang="es" href="https://win11.pcninja.pro/es/guide/">
+  <link rel="alternate" hreflang="he" href="https://win11.pcninja.pro/he/guide/">
+  <link rel="alternate" hreflang="x-default" href="https://win11.pcninja.pro/guide/">
+  <meta property="og:title" content="Cómo creo los medios de instalación de Windows 11 - Guía técnica de PcNinja">
+  <meta property="og:description" content="Paso a paso: exportar Windows 11 Pro con DISM, añadir programas con SetupComplete.cmd, Sysprep y captura con WDS, un WIM de tres índices, imágenes divididas para FAT32 y una ISO BIOS/UEFI con Oscdimg.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://win11.pcninja.pro/es/guide/">
+  <meta property="og:image" content="https://www.pcninja.pro/assets/logo-512.png">
+  <meta name="theme-color" content="#012456">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>(function(){var P={en:'/',es:'/es/',he:'/he/'},K='pcninja-lang',s=null,q=/[?&]lang=(en|es|he)\b/.exec(location.search);
+try{if(q){localStorage.setItem(K,q[1]);}s=localStorage.getItem(K);}catch(e){}
+if(q){history.replaceState(null,'',location.pathname+location.hash);return;}
+if(location.pathname!=='/')return;
+if(!s){var L=navigator.languages||[navigator.language||''];for(var i=0;i<L.length;i++){var c=String(L[i]).slice(0,2).toLowerCase();if(c==='iw')c='he';if(P[c]){s=c;break;}}}
+if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/es/"><img src="/assets/logo.png" alt="" width="40" height="40"><span>Win11 Pc Ninja</span></a>
+      <div class="menus">
+        <ul class="nav">
+          <li><a href="https://www.pcninja.pro/es/">PcNinja</a></li>
+          <li><a href="https://help.pcninja.pro/es/">Soporte remoto</a></li>
+          <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        </ul>
+        <ul class="langs" aria-label="Language"><li><a href="/guide/?lang=en" hreflang="en" lang="en">EN</a></li><li><a href="/es/guide/?lang=es" hreflang="es" lang="es" aria-current="true">ES</a></li><li><a href="/he/guide/?lang=he" hreflang="he" lang="he">עב</a></li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="guide-hero">
+      <div class="wrap">
+        <ol class="crumbs"><li><a href="/es/">ISOs de Windows</a></li></ol>
+        <h1>Cómo creo los medios de instalación de Windows 11</h1>
+        <p class="lede">El proceso completo detrás de las ISOs de PcNinja, escrito para técnicos. Cambia los programas por los tuyos y podrás repetir cada paso con las herramientas de Microsoft: DISM, Sysprep, WDS y Oscdimg.</p>
+      </div>
+    </div>
+    <div class="wrap guide">
+      <nav class="toc" aria-label="En esta página">
+        <h2>En esta página</h2>
+        <ol>
+          <li><a href="#about">Antes de empezar</a></li>
+          <li><a href="#export">1. Exportar solo Pro</a></li>
+          <li><a href="#aio">2. Crear la imagen All-in-one</a></li>
+          <li><a href="#reference">3. Preparar la imagen Preinstalada</a></li>
+          <li><a href="#capture">4. Capturar con WDS</a></li>
+          <li><a href="#assemble">5. Montar el WIM de tres índices</a></li>
+          <li><a href="#split">6. Dividir antes de crear la ISO</a></li>
+          <li><a href="#iso">7. Crear la ISO con Oscdimg</a></li>
+          <li><a href="#answer">El archivo de respuesta, fase por fase</a></li>
+          <li><a href="#lab">Mi laboratorio y pruebas a realizar</a></li>
+          <li><a href="#refs">Referencias de Microsoft</a></li>
+        </ol>
+      </nav>
+      <article class="doc">
+        <section id="about">
+          <h2>Antes de empezar</h2>
+<p>Esta guía sigue el orden en que trabajo: una imagen Pro limpia, después la imagen All-in-one (AIO) con programas, y después la imagen Preinstalada 3 en 1, que parte de la AIO. Los comandos son ejemplos con nombres y rutas neutros. Cambia las rutas, los nombres de imagen y los programas por los tuyos.</p>
+<div class="legend"><span class="lab">De mi laboratorio: lo que hago de verdad</span><span class="ex">Ejemplo: una muestra para adaptar</span></div>
+<h3>Qué necesitas</h3>
+<ul>
+<li>El medio de instalación oficial de Windows 11 <b>en-US</b> de Microsoft (una ISO).</li>
+<li>Un PC técnico con Windows, PowerShell con permisos de administrador y las <b>Deployment Tools</b> del Windows ADK (DISM y Oscdimg).</li>
+<li>Un equipo de referencia. Una máquina virtual sirve.</li>
+<li>Un servidor WDS con una imagen de arranque de despliegue y una imagen de captura, solo para la versión Preinstalada (ver <a href="/es/guide/wds/">Captura con WDS y solución de problemas</a>).</li>
+<li>Tus instaladores y tu propio archivo de respuesta, sin contraseñas ni claves reales.</li>
+</ul>
+<p>Todos los ejemplos usan estas variables, así que solo cambias una línea:</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code># Run everything in an elevated PowerShell. Change $Build to your own folder.
+$Build = "C:\Build"
+$Iso   = "$Build\iso\Win11_en-US_x64.iso"   # official Microsoft media
+$Media = "$Build\media"                     # extracted ISO tree, becomes the new ISO
+$Work  = "$Build\work"                      # WIM files you edit
+$Mount = "$Build\mount"                     # empty folders for DISM mounts
+$Apps  = "$Build\apps"                      # SetupComplete.cmd and the installers
+New-Item -ItemType Directory -Force $Media, $Work, "$Mount\aio", "$Mount\basic", "$Mount\vanilla" | Out-Null</code></pre></figure>
+        </section>
+        <section id="export">
+          <h2>1. Exportar solo Pro</h2>
+<span class="step">Paso 1</span>
+<p>Cada versión parte del medio oficial en-US de Microsoft. Monta la ISO, mira las imágenes dentro de <code>sources\install.wim</code> (algunos medios traen <code>install.esd</code>), busca <b>Windows 11 Pro</b> por su nombre y exporta solo ese índice a un WIM de trabajo nuevo.</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code># 1. Copy the official media to a writable folder
+$img   = Mount-DiskImage -ImagePath $Iso -PassThru
+$drive = ($img | Get-Volume).DriveLetter
+robocopy "${drive}:\" $Media /E /NFL /NDL /NJH
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $LASTEXITCODE" }
+Dismount-DiskImage -ImagePath $Iso | Out-Null
+attrib -R "$Media\*" /S /D                 # files copied from an ISO keep the read-only flag
+
+# 2. Find the install image (.wim or .esd) and list what is inside
+$src = Get-ChildItem "$Media\sources\install.wim", "$Media\sources\install.esd" -ErrorAction SilentlyContinue |
+       Select-Object -First 1
+Get-WindowsImage -ImagePath $src.FullName | Format-Table ImageIndex, ImageName
+
+# 3. Pick Pro by its name, not by a number you remember from last time
+$pro = @(Get-WindowsImage -ImagePath $src.FullName | Where-Object ImageName -eq "Windows 11 Pro")
+if ($pro.Count -ne 1) { throw "Expected exactly one image named 'Windows 11 Pro'" }
+
+# 4. Export only that index to a fresh working WIM
+dism /Export-Image /SourceImageFile:"$($src.FullName)" /SourceIndex:$($pro[0].ImageIndex) `
+     /DestinationImageFile:"$Work\pro.wim" /Compress:max /CheckIntegrity
+if ($LASTEXITCODE -ne 0) { throw "Export failed: $LASTEXITCODE" }</code></pre></figure>
+<p>Después comprueba el resultado:</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>dism /Get-WimInfo /WimFile:"$Work\pro.wim"
+# Expect a single image:  Index : 1   Name : Windows 11 Pro
+# Index 1 here does not have to match the Pro index in Microsoft's file.</code></pre></figure>
+<p>El archivo nuevo tiene una sola imagen, así que Pro es ahora el índice 1. Es normal: al exportar, la imagen recibe un índice nuevo en el archivo nuevo, sea cual sea su número en el archivo de Microsoft. No toques <code>pro.wim</code>: más adelante será la opción Vanilla.</p>
+        </section>
+        <section id="aio">
+          <h2>2. Crear la imagen All-in-one</h2>
+<span class="step">Paso 2</span>
+<p><b>Crea primero la AIO. Es la base para preparar la imagen Preinstalada 3 en 1.</b> Para las imágenes que llevan programas (Completa y Básica), monta una copia del WIM de Pro y copia los archivos directamente en <code>Windows\Setup\Scripts</code> dentro del punto de montaje:</p>
+<figure class="code"><figcaption class="lbl">Folder tree</figcaption><pre dir="ltr"><code>Windows/Setup/Scripts/
+  SetupComplete.cmd
+  7z2600-x64.exe
+  ChromeSetup.exe
+  Office2024/setup.exe
+  Office2024/Office2024.xml</code></pre></figure>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>Copy-Item "$Work\pro.wim" "$Work\aio.wim"        # pro.wim stays clean for Vanilla
+
+dism /Mount-Image /ImageFile:"$Work\aio.wim" /Index:1 /MountDir:"$Mount\aio"
+if ($LASTEXITCODE -ne 0) { throw "Mount failed: $LASTEXITCODE" }
+
+$Scripts = "$Mount\aio\Windows\Setup\Scripts"
+New-Item -ItemType Directory -Force $Scripts | Out-Null
+Copy-Item "$Apps\*" $Scripts -Recurse -Force
+Get-ChildItem $Scripts -Recurse | Select-Object FullName, Length   # compare with the tree above
+
+# Commit writes the changes into aio.wim, then unmounts
+dism /Unmount-Image /MountDir:"$Mount\aio" /Commit
+# Made a mistake? /Unmount-Image /MountDir:"$Mount\aio" /Discard throws the changes away.</code></pre></figure>
+<p><code>/Commit</code> guarda los cambios en el archivo WIM y lo desmonta. Desmonta siempre antes de copiar, dividir o añadir al WIM. Un WIM que sigue montado, o un montaje que quedó abierto tras un fallo, da errores después. <code>dism /Get-MountedWimInfo</code> muestra los montajes abiertos y <code>dism /Cleanup-Wim</code> elimina los dañados.</p>
+<h3>SetupComplete.cmd</h3>
+<p>Windows Setup busca <code>%WINDIR%\Setup\Scripts\SetupComplete.cmd</code> al final de la instalación y lo ejecuta. Mi script se sitúa en su propia carpeta con <code>cd /d "%~dp0"</code>, así los nombres de los instaladores que están a su lado funcionan como rutas relativas. Luego inicia cada instalador y espera a que termine antes de iniciar el siguiente: 7-Zip desde el archivo local, Office con la Office Deployment Tool y el XML que está a su lado, y después Chrome.</p>
+<figure class="code"><figcaption class="lbl">SetupComplete.cmd</figcaption><pre dir="ltr"><code>@echo off
+rem Runs as SYSTEM at the end of Windows Setup. Each installer finishes before the next starts.
+cd /d "%~dp0"
+rem The log lives outside the Scripts folder, so you can still read it later.
+set "LOG=%WINDIR%\Logs\SetupComplete.log"
+
+echo %DATE% %TIME% 7-Zip&gt;&gt;"%LOG%"
+start "" /wait "7z2600-x64.exe" /S
+echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"
+
+echo %DATE% %TIME% Office&gt;&gt;"%LOG%"
+start "" /wait "Office2024\setup.exe" /configure "Office2024\Office2024.xml"
+echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"
+
+echo %DATE% %TIME% Chrome&gt;&gt;"%LOG%"
+start "" /wait "ChromeSetup.exe" /silent /install
+echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
+<figure class="code"><figcaption class="lbl">Office2024.xml (sample)</figcaption><pre dir="ltr"><code>&lt;Configuration&gt;
+  &lt;!-- Example values. Make your own file with the Office Customization Tool
+       (config.office.com). No product key or licensing details belong here. --&gt;
+  &lt;Add OfficeClientEdition="64" Channel="PerpetualVL2024"&gt;
+    &lt;Product ID="ProPlus2024Volume"&gt;
+      &lt;Language ID="en-us" /&gt;
+    &lt;/Product&gt;
+  &lt;/Add&gt;
+  &lt;!-- No SourcePath: Office downloads from Microsoft during deployment --&gt;
+  &lt;Display Level="None" AcceptEULA="TRUE" /&gt;
+&lt;/Configuration&gt;</code></pre></figure>
+<div class="callout lab"><b>De mi laboratorio</b><p>En mi AIO, Office y Chrome se descargan durante la instalación, por eso la ISO All-in-one necesita internet. 7-Zip se instala desde el archivo local. Completa y Básica tienen los <b>mismos programas</b>: Office, 7-Zip y Chrome. Vanilla es Pro sin ellos.</p></div>
+<div class="callout warn"><b>Comprueba esto</b>
+<ul>
+<li><b>Parámetros.</b> <code>/S</code> para el instalador de 7-Zip y <code>setup.exe /configure archivo.xml</code> para la Office Deployment Tool están documentados por sus fabricantes. Para el descargador ChromeSetup uso <code>/silent /install</code>. Se usa mucho, pero no es el método empresarial documentado por Google (ese es el MSI). Prueba cada parámetro con la versión exacta del instalador que incluyes.</li>
+<li><b>Contexto.</b> El script se ejecuta como <b>SYSTEM</b>, antes de que nadie inicie sesión. Usa instaladores que permitan instalar para todo el equipo, y recuerda que un paso con descarga necesita red en ese momento.</li>
+<li><b>Esperar.</b> <code>start /wait</code> espera al proceso que inicia. Si un instalador pasa el trabajo a un proceso hijo y termina, el siguiente puede empezar antes de tiempo. Revisa el registro.</li>
+<li><b>Sin errores ni reinicios.</b> Setup no revisa los códigos de salida del script, y Microsoft advierte que no se debe reiniciar el equipo desde SetupComplete.cmd.</li>
+<li><b>Claves OEM.</b> Microsoft documenta que SetupComplete.cmd se desactiva cuando se usa una clave de producto OEM, salvo en las ediciones Enterprise y en Windows Server.</li>
+</ul></div>
+<h3>Cambiar un programa</h3>
+<ol>
+<li>Pon el instalador nuevo en tu carpeta <code>$Apps</code> y quita el antiguo.</li>
+<li>Cambia su línea en SetupComplete.cmd: nombre del archivo y parámetros silenciosos. Mantén <code>start "" /wait</code>.</li>
+<li>Instálalo una vez a mano, como SYSTEM si puedes, para confirmar los parámetros y el código de salida.</li>
+<li>Vuelve a crear la AIO desde una copia nueva de <code>pro.wim</code>, para que no queden archivos antiguos en la imagen.</li>
+</ol>
+        </section>
+        <section id="reference">
+          <h2>3. Preparar la imagen Preinstalada</h2>
+<span class="step">Paso 3</span>
+<p>La imagen Preinstalada se crea instalando la AIO en un equipo de referencia. Cuando el usuario final instala, la imagen Preinstalada que elige ya contiene sus programas, así que se instala y funciona sin internet.</p>
+<ol>
+<li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
+<li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
+<li><b>Revísala antes de Sysprep.</b> En modo auditoría verifico la instalación preparada: los programas de SetupComplete.cmd están instalados y se abren, y el registro (<code>%WINDIR%\Logs\SetupComplete.log</code> en el ejemplo) muestra sus códigos de salida. También borro cachés y compruebo si quedan cuentas o perfiles de la instalación. Si la cuenta de instalación <code>defaultuser0</code> sigue ahí, quito esa cuenta y los archivos de su perfil antes de Sysprep y de la captura. Conserva la plantilla del perfil predeterminado de Windows, <code>C:\Users\Default</code>, y todas las cuentas integradas.</li>
+<li><b>Revisa la partición de Windows, todavía en modo auditoría y antes de Sysprep.</b> En DiskPart, identifica la partición de Windows y examina sus atributos GPT. Cuando hace falta, borro los atributos de esa partición verificada, para que el asistente de captura vea el volumen. Los números de disco y de partición dependen del equipo, y el texto después de las flechas es una nota: no lo escribas. No toques las particiones EFI, MSR y de recuperación.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode, before Sysprep</figcaption><pre dir="ltr"><code>diskpart
+list disk
+select disk 0            &lt;- the disk you identified; 0 is only an example
+list partition
+select partition 3       &lt;- the Windows partition you identified; 3 is only an example
+detail partition         &lt;- check Type, size, the C: volume and the GPT attributes
+gpt attributes=0x0000000000000000   &lt;- only if needed, only on this verified partition
+detail partition
+exit</code></pre></figure>
+<ol start="5">
+<li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente y después apaga a mano.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
+rem Wait for Sysprep to finish. If it fails, read:
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log
+rem When it has finished, shut down by hand:
+shutdown /s /t 0
+rem Then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
+<ol start="6">
+<li><b>Captura por PXE.</b> Con el equipo apagado, dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
+</ol>
+<div class="callout lab"><b>De mi laboratorio</b><p>En mis builds, cuando reviso en modo auditoría, los scripts de instalación ya no están en <code>%WINDIR%\Setup\Scripts</code>, sin ningún paso manual para quitarlos.</p></div>
+<div class="callout warn"><b>Comprueba esto</b><p>La <a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">documentación de Microsoft sobre SetupComplete</a> explica cómo se ejecuta el script y dónde lo registra Setup. No promete que se borren un script personalizado ni los instaladores que están a su lado. Antes de capturar, mira <code>%WINDIR%\Setup\Scripts</code> en tu propio equipo de referencia: lo que quede ahí entra en la imagen Preinstalada, y Windows Setup ejecuta el SetupComplete.cmd que encuentre al final de la siguiente instalación.</p></div>
+        </section>
+        <section id="capture">
+          <h2>4. Capturar con WDS</h2>
+<span class="step">Paso 4</span>
+<p>WDS captura el volumen de Windows generalizado del equipo de referencia en un WIM. Ese WIM es la opción <b>Completa</b> de la ISO Preinstalada. Escribe un nombre de imagen claro en el asistente de captura, por ejemplo <code>Windows 11 Pro Full</code>: es el nombre que verán los usuarios en la instalación.</p>
+<p>La captura es un WIM de volumen: guarda los archivos del volumen de Windows que eliges, no la tabla de particiones del disco. Si el asistente no muestra el volumen de Windows, la solución depende de la causa, y un comando de disco equivocado puede dañar las particiones que el equipo necesita para arrancar. Tiene su propia página: <a href="/es/guide/wds/">Captura con WDS y solución de problemas</a>, que incluye <a href="/es/guide/wds/#layout">el esquema de particiones del disco de referencia</a>.</p>
+        </section>
+        <section id="assemble">
+          <h2>5. Montar el WIM de tres índices</h2>
+<span class="step">Paso 5</span>
+<p>El orden importa, porque el número de índice es el número de opción en la instalación. Este ejemplo sigue una de mis builds Preinstaladas 3 en 1:</p>
+<ol>
+<li>Copia la <b>captura completa de WDS</b> como WIM de trabajo combinado. Ya aporta el <b>índice 1 (Completa)</b>.</li>
+<li>Añade la carpeta de la <b>Básica preparada</b> como <b>índice 2</b>.</li>
+<li>Añade la carpeta de <b>Vanilla limpia</b> como <b>índice 3</b>.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code># Index 1 (Full): the WDS capture becomes the combined master as it is
+Copy-Item "$Work\capture-full.wim" "$Work\3in1.wim"
+
+# Index 2 (Basic): mount the prepared Basic image as a folder, then append that folder
+dism /Mount-Image /ImageFile:"$Work\basic.wim" /Index:1 /MountDir:"$Mount\basic" /ReadOnly
+dism /Append-Image /ImageFile:"$Work\3in1.wim" /CaptureDir:"$Mount\basic" `
+     /Name:"Windows 11 Pro Basic" /CheckIntegrity
+if ($LASTEXITCODE -ne 0) { throw "Append Basic failed: $LASTEXITCODE" }
+dism /Unmount-Image /MountDir:"$Mount\basic" /Discard
+
+# Index 3 (Vanilla): the clean Pro export from step 1, appended the same way
+dism /Mount-Image /ImageFile:"$Work\pro.wim" /Index:1 /MountDir:"$Mount\vanilla" /ReadOnly
+dism /Append-Image /ImageFile:"$Work\3in1.wim" /CaptureDir:"$Mount\vanilla" `
+     /Name:"Windows 11 Pro Vanilla" /CheckIntegrity
+if ($LASTEXITCODE -ne 0) { throw "Append Vanilla failed: $LASTEXITCODE" }
+dism /Unmount-Image /MountDir:"$Mount\vanilla" /Discard</code></pre></figure>
+<p><code>/ImageFile</code> es el <b>archivo</b> WIM en el que escribe DISM. <code>/CaptureDir</code> es una <b>carpeta</b> con archivos de Windows, aquí una imagen montada. Para añadir desde un archivo WIM primero lo montas, como arriba. Da a cada índice un nombre legible y después verifica los tres:</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>dism /Get-WimInfo /WimFile:"$Work\3in1.wim"
+# Expect exactly three images. In this worked example:
+#   Index 1  Full      (the name you typed in the WDS capture wizard)
+#   Index 2  Windows 11 Pro Basic
+#   Index 3  Windows 11 Pro Vanilla
+# The order can differ between builds: find each option by its Name,
+# then use that Index.</code></pre></figure>
+<div class="callout lab"><b>De mi laboratorio</b><p>Cambio el orden entre builds a propósito, como un pequeño huevo de pascua: a veces la opción limpia va primero y la más personalizada al final, y a veces al revés. No des por hecho el número de índice de ninguna imagen de PcNinja, tampoco de la All-in-one. Lista las imágenes con <code>dism /Get-WimInfo</code>, busca la opción por su <b>nombre</b> y solo entonces usa su índice.</p></div>
+        </section>
+        <section id="split">
+          <h2>6. Dividir antes de crear la ISO</h2>
+<span class="step">Paso 6</span>
+<p>Conserva <code>3in1.wim</code> como original editable. La ISO recibe copias divididas: <code>install.swm</code>, <code>install2.swm</code>, etc., todas juntas en la carpeta <code>sources</code> del árbol del medio, en lugar de <code>install.wim</code>. Windows Setup las lee como una sola imagen.</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code># Replace the single install image in the media tree with split parts
+Remove-Item "$Media\sources\install.wim", "$Media\sources\install.esd" -ErrorAction SilentlyContinue
+dism /Split-Image /ImageFile:"$Work\3in1.wim" /SWMFile:"$Media\sources\install.swm" /FileSize:3800
+if ($LASTEXITCODE -ne 0) { throw "Split failed: $LASTEXITCODE" }
+
+# Check every part against FAT32's per-file limit (4 GiB minus 1 byte)
+Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
+  "{0,-14} {1,16:N0} bytes  {2}" -f $_.Name, $_.Length, $(if ($_.Length -lt 4GB) { "OK" } else { "TOO BIG" })
+}</code></pre></figure>
+<ul>
+<li><b>3800 MB es el tamaño de ejemplo de Microsoft</b>, no una regla. Una parte puede quedar más grande de lo pedido si dentro de la imagen hay un archivo grande, así que comprueba los tamaños reales. FAT32 no puede guardar un archivo de 4 GiB o más.</li>
+<li><b>El número de partes no tiene nada que ver con las tres opciones.</b> Solo depende del tamaño del WIM. Los tres índices quedan repartidos entre las partes.</li>
+<li><b>Por qué importa para USB.</b> Si ningún archivo supera el límite, puedes copiar el medio extraído a una memoria USB con formato FAT32. El firmware UEFI lee FAT32 directamente, y Microsoft documenta FAT32 para unidades que arrancan tanto equipos BIOS como UEFI (para BIOS la partición también debe estar activa).</li>
+<li><b>Secure Boot es una comprobación aparte.</b> Revisa la firma del cargador de arranque que inicia el firmware (los archivos <code>.efi</code> del medio de Microsoft), no el sistema de archivos ni tu WIM. Tus cambios dentro del WIM no modifican los archivos de arranque firmados.</li>
+</ul>
+        </section>
+        <section id="iso">
+          <h2>7. Crear la ISO con Oscdimg</h2>
+<span class="step">Paso 7</span>
+<p>Pon tu archivo de respuesta en la raíz del árbol del medio como <code>Autounattend.xml</code> y crea la ISO con <b>Oscdimg</b> del Windows ADK. Uso <code>-m -o -u2 -udfver102</code> y dos entradas de arranque El Torito: BIOS con <code>etfsboot.com</code> y UEFI con <code>efisys.bin</code>.</p>
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - tested on a minimal fixture</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+
+# oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
+# The default ADK path contains spaces ("Program Files (x86)").
+$Adk     = Join-Path ${env:ProgramFiles(x86)} `
+  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg"
+$Oscdimg = Join-Path $Adk "oscdimg.exe"
+$Etfs    = Join-Path $Adk "etfsboot.com"          # El Torito entry 1: BIOS
+$Efi     = Join-Path $Adk "efisys.bin"            # El Torito entry 2: UEFI
+$Out     = "$Build\Win11-Pro-3in1.iso"
+foreach ($f in $Oscdimg, $Etfs, $Efi) { if (-not (Test-Path $f)) { throw "Missing: $f" } }
+
+# Build the same command line you would type in cmd, quotes included, and pass it as ONE
+# string: Start-Process hands a single string to the program unchanged.
+$cmdLine = "-m -o -u2 -udfver102 -bootdata:2#p0,e,b`"$Etfs`"#pEF,e,b`"$Efi`" `"$Media`" `"$Out`""
+$p = Start-Process -FilePath $Oscdimg -ArgumentList $cmdLine -NoNewWindow -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Oscdimg failed with exit code $($p.ExitCode)" }
+Get-Item $Out | Select-Object Name, Length</code></pre></figure>
+<ul>
+<li><code>-m</code> ignora el límite de tamaño de la imagen, <code>-o</code> guarda una sola vez los archivos duplicados, <code>-u2</code> escribe solo el sistema de archivos UDF y <code>-udfver102</code> usa UDF 1.02.</li>
+<li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque.</li>
+<li>Igual que mi propio comando, el ejemplo toma los dos archivos de arranque de la carpeta <code>amd64\Oscdimg</code> del ADK, junto a oscdimg.exe.</li>
+<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>Probé esta forma en PowerShell con un árbol de medio mínimo de prueba</b>, también con espacios en las rutas de origen y de salida: Oscdimg 2.56 devolvió 0 y creó la ISO. Esa prueba no cubrió una ISO de instalación completa, el arranque ni un despliegue. Si Oscdimg la rechaza en tu equipo, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
+<li><code>efisys.bin</code> pide "pulsar cualquier tecla" antes de arrancar desde el DVD o la ISO. <code>efisys_noprompt.bin</code> no lo pide.</li>
+</ul>
+<div class="callout lab"><b>De mi laboratorio</b><p>Cuando un usuario arranca el medio terminado, elige la imagen (Completa, Básica o Vanilla) y el disco de destino. Después la instalación sigue sola hasta el escritorio.</p></div>
+        </section>
+        <section id="answer">
+          <h2>El archivo de respuesta, fase por fase</h2>
+<p>Windows Setup lee automáticamente el <code>Autounattend.xml</code> que está en la raíz del medio. Cada ajuste pertenece a una <b>fase de configuración</b> (configuration pass), y cada uno es una decisión aparte. Son extractos depurados, no mi archivo, pero usan los mismos mecanismos que mi archivo: LabConfig para las tres comprobaciones de Setup, BypassNRO en specialize y PreventDeviceEncryption en <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. Crea el tuyo con Windows System Image Manager y añade el espacio de nombres <code>xmlns:wcm</code> al elemento raíz <code>&lt;unattend&gt;</code>.</p>
+<h3>windowsPE: la propia instalación</h3>
+<figure class="code"><figcaption class="lbl">Autounattend.xml - windowsPE (excerpt)</figcaption><pre dir="ltr"><code>&lt;settings pass="windowsPE"&gt;
+  &lt;component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64"
+             publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"&gt;
+    &lt;SetupUILanguage&gt;&lt;UILanguage&gt;en-US&lt;/UILanguage&gt;&lt;/SetupUILanguage&gt;
+    &lt;UILanguage&gt;en-US&lt;/UILanguage&gt;          &lt;!-- Windows display language --&gt;
+    &lt;UserLocale&gt;he-IL&lt;/UserLocale&gt;          &lt;!-- date, time, number and currency formats --&gt;
+    &lt;InputLocale&gt;0409:00000409&lt;/InputLocale&gt; &lt;!-- US keyboard --&gt;
+  &lt;/component&gt;
+  &lt;component name="Microsoft-Windows-Setup" processorArchitecture="amd64"
+             publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"&gt;
+    &lt;UserData&gt;
+      &lt;AcceptEula&gt;true&lt;/AcceptEula&gt;
+    &lt;/UserData&gt;
+    &lt;!-- Ask Setup to skip its own TPM, Secure Boot and RAM checks.
+         LabConfig is widely used but not documented by Microsoft. --&gt;
+    &lt;RunSynchronous&gt;
+      &lt;RunSynchronousCommand wcm:action="add"&gt;
+        &lt;Order&gt;1&lt;/Order&gt;
+        &lt;Path&gt;reg add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f&lt;/Path&gt;
+      &lt;/RunSynchronousCommand&gt;
+      &lt;RunSynchronousCommand wcm:action="add"&gt;
+        &lt;Order&gt;2&lt;/Order&gt;
+        &lt;Path&gt;reg add HKLM\SYSTEM\Setup\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f&lt;/Path&gt;
+      &lt;/RunSynchronousCommand&gt;
+      &lt;RunSynchronousCommand wcm:action="add"&gt;
+        &lt;Order&gt;3&lt;/Order&gt;
+        &lt;Path&gt;reg add HKLM\SYSTEM\Setup\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f&lt;/Path&gt;
+      &lt;/RunSynchronousCommand&gt;
+    &lt;/RunSynchronous&gt;
+  &lt;/component&gt;
+&lt;/settings&gt;</code></pre></figure>
+<ul>
+<li>Acepta la licencia y fija el idioma de pantalla <b>en-US</b>, el formato regional <b>he-IL</b> y el teclado <b>US</b>. Son tres ajustes distintos: cámbialos según el usuario.</li>
+<li>Pide a Setup que omita sus comprobaciones de TPM, Secure Boot y RAM. Esto solo cambia lo que <b>comprueba Setup</b>. No activa ni desactiva Secure Boot: eso es un ajuste del firmware del equipo.</li>
+</ul>
+<h3>specialize: antes de OOBE</h3>
+<figure class="code"><figcaption class="lbl">Autounattend.xml - specialize (excerpt)</figcaption><pre dir="ltr"><code>&lt;settings pass="specialize"&gt;
+  &lt;component name="Microsoft-Windows-Deployment" processorArchitecture="amd64"
+             publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"&gt;
+    &lt;RunSynchronous&gt;
+      &lt;RunSynchronousCommand wcm:action="add"&gt;
+        &lt;Order&gt;1&lt;/Order&gt;
+        &lt;!-- Ask OOBE to offer setup without a network connection (BypassNRO) --&gt;
+        &lt;Path&gt;reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f&lt;/Path&gt;
+      &lt;/RunSynchronousCommand&gt;
+    &lt;/RunSynchronous&gt;
+  &lt;/component&gt;
+&lt;/settings&gt;</code></pre></figure>
+<p>Pide el comportamiento BypassNRO, para que OOBE permita seguir sin red. Microsoft ha cambiado este comportamiento en versiones recientes, así que pruébalo en la versión exacta que publicas.</p>
+<h3>oobeSystem: el primer inicio</h3>
+<figure class="code"><figcaption class="lbl">Autounattend.xml - oobeSystem (excerpt)</figcaption><pre dir="ltr"><code>&lt;settings pass="oobeSystem"&gt;
+  &lt;component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64"
+             publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"&gt;
+    &lt;OOBE&gt;                                   &lt;!-- pages that OOBE does not show --&gt;
+      &lt;HideEULAPage&gt;true&lt;/HideEULAPage&gt;
+      &lt;HideOEMRegistrationScreen&gt;true&lt;/HideOEMRegistrationScreen&gt;
+      &lt;HideOnlineAccountScreens&gt;true&lt;/HideOnlineAccountScreens&gt;
+      &lt;HideWirelessSetupInOOBE&gt;true&lt;/HideWirelessSetupInOOBE&gt;
+    &lt;/OOBE&gt;
+    &lt;UserAccounts&gt;
+      &lt;AdministratorPassword&gt;
+        &lt;Value&gt;CHANGE-ME&lt;/Value&gt;             &lt;!-- placeholder, never a real password --&gt;
+        &lt;PlainText&gt;true&lt;/PlainText&gt;
+      &lt;/AdministratorPassword&gt;
+    &lt;/UserAccounts&gt;
+    &lt;AutoLogon&gt;                              &lt;!-- local Administrator, first 3 sign-ins only --&gt;
+      &lt;Enabled&gt;true&lt;/Enabled&gt;
+      &lt;Username&gt;Administrator&lt;/Username&gt;
+      &lt;Password&gt;&lt;Value&gt;CHANGE-ME&lt;/Value&gt;&lt;PlainText&gt;true&lt;/PlainText&gt;&lt;/Password&gt;
+      &lt;LogonCount&gt;3&lt;/LogonCount&gt;
+    &lt;/AutoLogon&gt;
+  &lt;/component&gt;
+  &lt;component name="Microsoft-Windows-SecureStartup-FilterDriver" processorArchitecture="amd64"
+             publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS"&gt;
+    &lt;PreventDeviceEncryption&gt;true&lt;/PreventDeviceEncryption&gt;  &lt;!-- no automatic device encryption --&gt;
+  &lt;/component&gt;
+&lt;/settings&gt;</code></pre></figure>
+<ul>
+<li>Oculta varias páginas de OOBE.</li>
+<li>Inicia sesión automáticamente como <b>Administrador</b> local, con <code>LogonCount</code> 3: después de tres inicios automáticos se detiene.</li>
+<li>Evita el cifrado automático del dispositivo. Microsoft recomienda mantenerlo activado y describe este ajuste sobre todo para fabricantes que incluyen su propio cifrado. Toma esta decisión a conciencia.</li>
+</ul>
+<div class="callout warn"><b>Comprueba esto</b>
+<ul>
+<li><b>Depende de la versión.</b> LabConfig no está documentado por Microsoft, y BypassNRO ha cambiado entre versiones. Prueba cada uno en la versión que publicas.</li>
+<li><b>Borrar el archivo entero afecta a todas las fases.</b> Sin <code>Autounattend.xml</code> pierdes el inicio de sesión automático, y también el idioma y la región, el paso de la licencia, BypassNRO, el ajuste de cifrado y los ajustes de comprobación de hardware. En un equipo que no cumple los requisitos, Setup puede detenerse.</li>
+<li><b>Equipos no aptos.</b> Microsoft no recomienda instalar Windows 11 en un equipo que no cumple los requisitos mínimos. Dice que ese equipo no tiene soporte y que no tiene garantizadas las actualizaciones. Consulta <a href="https://support.microsoft.com/es-es/windows/installing-windows-11-on-devices-that-don-t-meet-minimum-system-requirements-0b2dc4a2-5933-4ad4-9c09-ef0a331518f1">el artículo de Microsoft</a>.</li>
+</ul></div>
+        </section>
+        <section id="lab">
+          <h2>Mi laboratorio y pruebas a realizar</h2>
+<div class="callout lab"><b>De mi laboratorio</b><p>Desde hace más de 15 años uso mi laboratorio para practicar despliegues y para ayudar a amigos y a otras personas a preparar sus equipos. Mantengo la misma topología en VMware Workstation y en Microsoft Hyper-V: un servidor WDS virtual despliega por mi red doméstica a máquinas virtuales o a equipos físicos. Por eso WDS está en esta guía: muestra cómo mantengo útil una herramienta veterana.</p></div>
+<p>Abajo hay una lista de pruebas <b>propuesta</b> para cada versión nueva. Es una lista para ejecutar, no un registro de resultados.</p>
+<div class="callout check"><b>Verificar</b>
+<ul>
+<li>La instalación muestra Completa, Básica y Vanilla, e instala la que eliges en el disco que eliges.</li>
+<li>La instalación llega al escritorio sin preguntas.</li>
+<li>Completa y Básica tienen Office, 7-Zip y Chrome. Vanilla no tiene ninguno.</li>
+<li>Una opción Preinstalada se instala sin cable de red y sin Wi-Fi.</li>
+<li>La opción All-in-one descarga Office y Chrome durante la instalación, y <code>SetupComplete.log</code> muestra los códigos de salida.</li>
+<li>La copia en USB arranca en el hardware BIOS y UEFI que tengas, con Secure Boot activado donde el equipo lo admita.</li>
+</ul></div>
+        </section>
+        <section id="refs">
+          <h2>Referencias de Microsoft</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/dism-image-management-command-line-options-s14?view=windows-11">Opciones de administración de imágenes de DISM</a></li>
+<li><a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">Agregar un script personalizado a Windows Setup (SetupComplete.cmd)</a></li>
+<li><a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/boot-windows-to-audit-mode-or-oobe?view=windows-11">Arrancar Windows en modo auditoría u OOBE</a></li>
+<li><a href="https://learn.microsoft.com/es-es/windows/deployment/wds-boot-support">Compatibilidad de boot.wim con WDS</a></li>
+<li><a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/install-windows-from-a-usb-flash-drive?view=windows-11">Instalar Windows desde una unidad USB (FAT32 e imágenes divididas)</a></li>
+<li><a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/oscdimg-command-line-options?view=windows-11">Opciones de línea de comandos de Oscdimg</a></li>
+</ul>
+<div class="nextprev"><a class="btn btn-line" href="/es/">Volver a las descargas</a><a class="btn btn-line" href="/es/guide/wds/">Captura con WDS y solución de problemas</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Win11 Pc Ninja</span>
+      <ul>
+        <li><a href="/es/">ISOs de Windows</a></li>
+        <li><a href="https://www.pcninja.pro/es/">Inicio PcNinja</a></li>
+        <li><a href="https://help.pcninja.pro/es/">Soporte remoto</a></li>
+        <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

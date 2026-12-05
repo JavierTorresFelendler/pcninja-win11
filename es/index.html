@@ -78,9 +78,19 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <p class="intro">Cada build parte de la imagen oficial de Microsoft y conservo solo la edición Professional. Home, Education y las demás ediciones no están incluidas.</p>
         <ol class="opts">
           <li class="opt"><span class="k">opción 1</span><h3>Completa</h3><p>Sistema totalmente funcional con Office, Chrome y 7-Zip.</p></li>
-          <li class="opt"><span class="k">opción 2</span><h3>Programas básicos</h3><p>Windows Pro con los programas esenciales.</p></li>
+          <li class="opt"><span class="k">opción 2</span><h3>Programas básicos</h3><p>Windows Pro con los mismos programas que la Completa: Office, Chrome y 7-Zip.</p></li>
           <li class="opt"><span class="k">opción 3</span><h3>Vanilla</h3><p>Solo la imagen de Windows Pro de Microsoft, sin nada añadido.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="howto">
+          <h2>Cómo creo estas ISOs</h2>
+          <p>Cada versión parte del medio oficial en-US de Microsoft. Conservo solo Windows 11 Pro, creo primero la imagen All-in-one con los programas, después la instalo en un equipo de referencia, la capturo con WDS y combino Completa, Básica y Vanilla en una sola imagen. La guía técnica muestra cada paso con ejemplos de DISM, Sysprep y Oscdimg, para que puedas usar tus propios programas.</p>
+          <div class="links"><a class="btn btn-line" href="/es/guide/">Leer la guía técnica</a><a class="btn btn-line" href="/es/guide/wds/">Captura con WDS y solución de problemas</a></div>
+        </div>
       </div>
     </section>
 
@@ -92,7 +102,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
             <li>He usado estas imágenes para instalar Windows 11 desde cero tanto en equipos modernos como en equipos antiguos con BIOS heredada (Legacy BIOS) que no cumplen los requisitos de hardware de Microsoft.</li>
             <li>El idioma de la ISO es siempre inglés (en-US). Puedes añadir tu idioma después de instalar, en Configuración &gt; Hora e idioma. Pronto habrá una guía paso a paso.</li>
             <li>No uses las opciones de Rufus para saltarte la comprobación de hardware.</li>
-            <li>La instalación inicia sesión automáticamente como Administrador local. Para evitarlo, borra <code>autounattend.xml</code> de la raíz de la ISO.</li>
+            <li>La instalación inicia sesión automáticamente como Administrador local. Lo hace el archivo <code>autounattend.xml</code> de la raíz de la ISO, que también fija el idioma y la región, omite las comprobaciones de hardware de Setup y más. Si lo borras, se pierden todos esos ajustes, no solo el inicio de sesión automático.</li>
             <li>Las instalaciones All-in-one necesitan internet (Office y Chrome se descargan durante la instalación). Las imágenes preinstaladas funcionan sin conexión.</li>
             <li>Si descargaste una de mis imágenes de Windows y necesitas ayuda para instalar o actualizar el sistema, <a href="https://help.pcninja.pro/es/contact/">escríbeme al soporte de PcNinja</a>.</li>
             <li>¿Solo necesitas Office? Usa <a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update y la actualización de Windows en una sola app.</li>
@@ -131,6 +141,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <li><a href="https://www.pcninja.pro/es/">Inicio PcNinja</a></li>
         <li><a href="https://help.pcninja.pro/es/">Soporte remoto</a></li>
         <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        <li><a href="/es/guide/">Guía técnica</a></li>
         <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
       </ul>
     </div>
