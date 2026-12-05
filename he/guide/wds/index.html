@@ -65,7 +65,12 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
       <article class="doc">
         <section id="capture">
           <h2>לכידת מחשב הייחוס</h2>
-<p>אחרי <code>sysprep /generalize /oobe /shutdown</code> מאתחלים את מחשב הייחוס מהרשת, לא מהדיסק שלו, ובוחרים את ה-Boot Image של הלכידה. באשף הלכידה:</p>
+<p>מחשב הייחוס עובר שני אתחולי PXE. בכל אחד מהם אני מפעיל ב-WDS רק Boot Image אחד:</p>
+<ol>
+<li><b>התקנה.</b> רק ה-Boot Image של ההתקנה מופעל. אתחול ה-WDS האוטומטי מגיע לבחירת הדיסק והמחיצה, ושם אני בוחר את היעד. ההתקנה ממשיכה עד OOBE, ושם אני נכנס ל-Audit Mode עם <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</li>
+<li><b>לכידה.</b> אחרי ש-Sysprep כיבה את המחשב המוכן, רק ה-Capture Image שהכנתי מראש מופעל. אתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
+</ol>
+<p>אני מעדיף להכין את מאפייני ה-GPT של מחיצת ה-Windows שזיהיתי לפני שהמחשב נכבה, כדי שהכונן יהיה מוכן כשאשף הלכידה עולה. באשף הלכידה:</p>
 <ol>
 <li>בוחרים את כונן ה-Windows ללכידה.</li>
 <li>כותבים את שם ה-Image שהמשתמשים יראו, למשל <code>Windows 11 Pro Full</code>, ותיאור.</li>
@@ -75,7 +80,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>כונן ה-Windows לא מופיע</h2>
-<p>אם האשף לא מציג את כונן ה-Windows, קודם בודקים איזו משתי הבעיות יש לכם:</p>
+<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים בשלבים שלמטה בסביבת הלכידה לפתרון התקלה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
 <div class="tbl"><table>
 <thead><tr><th>מה diskpart מציג</th><th>סיבה סבירה</th><th>מה לעשות</th></tr></thead>
 <tbody>
@@ -83,7 +88,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <tr><td>הדיסק ומחיצת ה-Windows קיימים, אבל למחיצה אין אות כונן שאפשר להשתמש בה</td><td>המחיצה קיימת, אבל סביבת הלכידה לא טוענת אותה עם אות.</td><td>קודם בודקים אותה (למטה). משנים רק את המחיצה שזיהיתם כמחיצת Windows.</td></tr>
 </tbody></table></div>
 <h3>בודקים לפני שמשנים משהו</h3>
-<p>פותחים שורת פקודה בסביבת הלכידה (<kbd>Shift</kbd>+<kbd>F10</kbd>) ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
+<p>פותחים שורת פקודה בסביבת הלכידה (<bdi dir="ltr"><kbd>Shift</kbd>+<kbd>F10</kbd></bdi>) ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
 <figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
@@ -135,7 +140,7 @@ exit</code></pre></figure>
 <li><b>אתחול PXE של Boot Images מותאמים עדיין עובד.</b> לפי Microsoft, השינוי לא משפיע על אתחול PXE עם Boot Images מותאמים.</li>
 <li><b>התקנה ללא מגע (Hands-free).</b> מאז הגרסה של אפריל 2026, ‏WDS כבר לא תומך כברירת מחדל בהתקנה ללא מגע. ‏Microsoft מקשרת מאותו עמוד להנחיות ההקשחה שלה.</li>
 </ul>
-<p>הטבלה לא עוסקת ב-Capture Images, ולכן אני לא משתמש בה כדי לשפוט את שלב הלכידה.</p>
+<p>הטבלה לא עוסקת ב-Capture Images, ולכן אני לא משתמש בה כדי לשפוט את שלב הלכידה. התקנת הייחוס שלי משתמשת באחד מה-Boot Images שלמטה. איזה Build זה, ואיפה הוא נמצא בטבלה של Microsoft, עדיין לא אומת.</p>
 <h3>‏Boot Images במעבדה שלי</h3>
 <div class="tbl"><table>
 <tbody>

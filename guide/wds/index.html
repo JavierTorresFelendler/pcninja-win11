@@ -65,7 +65,12 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
       <article class="doc">
         <section id="capture">
           <h2>Capture the reference machine</h2>
-<p>After <code>sysprep /generalize /oobe /shutdown</code>, start the reference machine from the network, not from its disk, and pick the capture boot image. In the capture wizard:</p>
+<p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
+<ol>
+<li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
+<li><b>Capture.</b> Once Sysprep has powered off the prepared machine, only my prebuilt WDS Capture Image is enabled. The next PXE boot takes the machine directly into the Capture Wizard.</li>
+</ol>
+<p>I prefer to prepare the GPT attributes of the identified Windows partition before the machine powers off, so the volume is ready when the Capture Wizard starts. In the Capture Wizard:</p>
 <ol>
 <li>Choose the Windows volume to capture.</li>
 <li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
@@ -75,7 +80,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>The Windows volume is missing</h2>
-<p>If the wizard does not list the Windows volume, first find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as troubleshooting. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>
@@ -135,7 +140,7 @@ exit</code></pre></figure>
 <li><b>PXE boot of custom boot images still works.</b> Microsoft says the change does not affect PXE booting devices with custom boot images.</li>
 <li><b>Hands-free deployment.</b> Since the April 2026 release, WDS no longer supports hands-free deployment by default. Microsoft links its hardening guidance from the same page.</li>
 </ul>
-<p>The matrix does not cover capture images, so I do not use it to judge the capture step.</p>
+<p>The matrix does not cover capture images, so I do not use it to judge the capture step. My reference deployment uses one of the boot images below. Which build that is, and where it sits in Microsoft's matrix, is still being confirmed.</p>
 <h3>Boot images in my lab</h3>
 <div class="tbl"><table>
 <tbody>

@@ -22,7 +22,7 @@ GUIDE = dict(
 <li>El medio de instalación oficial de Windows 11 <b>en-US</b> de Microsoft (una ISO).</li>
 <li>Un PC técnico con Windows, PowerShell con permisos de administrador y las <b>Deployment Tools</b> del Windows ADK (DISM y Oscdimg).</li>
 <li>Un equipo de referencia. Una máquina virtual sirve.</li>
-<li>Un servidor WDS y una imagen de arranque de captura, solo para la versión Preinstalada (ver <a href="[[wds]]">Captura con WDS y solución de problemas</a>).</li>
+<li>Un servidor WDS con una imagen de arranque de despliegue y una imagen de captura, solo para la versión Preinstalada (ver <a href="[[wds]]">Captura con WDS y solución de problemas</a>).</li>
 <li>Tus instaladores y tu propio archivo de respuesta, sin contraseñas ni claves reales.</li>
 </ul>
 <p>Todos los ejemplos usan estas variables, así que solo cambias una línea:</p>
@@ -67,14 +67,14 @@ GUIDE = dict(
 <span class="step">Paso 3</span>
 <p>La imagen Preinstalada se crea instalando la AIO en un equipo de referencia. Cuando el usuario final instala, la imagen Preinstalada que elige ya contiene sus programas, así que se instala y funciona sin internet.</p>
 <ol>
-<li><b>Instala la AIO en el equipo de referencia sin el archivo de respuesta.</b> Para esta versión dejo fuera el <code>Autounattend.xml</code> de la ISO, para que la instalación se detenga en OOBE en lugar de iniciar sesión sola.</li>
+<li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
 <li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
-<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>.</li>
+<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>. Antes de que el equipo se apague, preparo también los atributos GPT de la partición de Windows identificada, para que el volumen esté listo cuando empiece el asistente de captura (ver <a href="[[wds]]#capture">la página de WDS</a>).</li>
 <li><b>Sysprep con generalize, OOBE y apagado:</b></li>
 </ol>
 [[code:sysprep]]
 <ol start="5">
-<li><b>Arranca directamente en el entorno de captura de WDS.</b> No dejes que el equipo vuelva a iniciar Windows: el siguiente inicio normal empieza la fase specialize y OOBE, y la imagen deja de estar generalizada. Arráncalo desde la red y elige la imagen de arranque de captura. La página siguiente explica la captura.</li>
+<li><b>Captura por PXE.</b> Con el equipo apagado, habilito solo mi imagen de captura de WDS ya preparada. El siguiente arranque PXE entra directamente en el asistente de captura. No dejes que el equipo inicie Windows desde su disco entre medias: un inicio normal empieza la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
 </ol>
 <div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd sigue en <code>Windows\\Setup\\Scripts</code> después de Sysprep, y Windows Setup lo vuelve a ejecutar al final de la siguiente instalación. Decide si la imagen Preinstalada lo conserva, y prueba lo que hace en un equipo sin internet.</p></div>
 '''),
@@ -178,7 +178,12 @@ WDS = dict(
     lede="Paso 4 de la guía técnica: capturar el equipo de referencia generalizado con Windows Deployment Services, y qué revisar cuando el asistente de captura no muestra el volumen de Windows.",
     sections=[
 ("capture", "Capturar el equipo de referencia", '''
-<p>Después de <code>sysprep /generalize /oobe /shutdown</code>, arranca el equipo de referencia desde la red, no desde su disco, y elige la imagen de arranque de captura. En el asistente de captura:</p>
+<p>El equipo de referencia pasa por dos arranques PXE. Para cada uno habilito solo una imagen de arranque en WDS:</p>
+<ol>
+<li><b>Despliegue.</b> Solo está habilitada la imagen de arranque de despliegue. El arranque desatendido de WDS llega a la selección de disco y partición, donde elijo el destino. La instalación continúa hasta OOBE, donde entro en modo auditoría con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
+<li><b>Captura.</b> Cuando Sysprep ha apagado el equipo preparado, solo está habilitada mi imagen de captura de WDS ya preparada. El siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
+</ol>
+<p>Prefiero preparar los atributos GPT de la partición de Windows identificada antes de que el equipo se apague, para que el volumen esté listo cuando empiece el asistente de captura. En el asistente de captura:</p>
 <ol>
 <li>Elige el volumen de Windows que vas a capturar.</li>
 <li>Escribe el nombre de imagen que verán los usuarios, por ejemplo <code>Windows 11 Pro Full</code>, y una descripción.</li>
@@ -187,7 +192,7 @@ WDS = dict(
 <p>El resultado será el índice 1 (Completa) en <a href="[[guide]]#assemble">el paso 5 de la guía</a>.</p>
 '''),
 ("volume", "No aparece el volumen de Windows", '''
-<p>Si el asistente no muestra el volumen de Windows, averigua primero cuál de estos dos problemas tienes:</p>
+<p>Si el asistente sigue sin mostrar el volumen de Windows, usa los pasos de abajo en el entorno de captura para solucionarlo. Averigua primero cuál de estos dos problemas tienes:</p>
 <div class="tbl"><table>
 <thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
 <tbody>
@@ -234,7 +239,7 @@ WDS = dict(
 <li><b>El arranque PXE de imágenes de arranque personalizadas sigue funcionando.</b> Microsoft dice que el cambio no afecta al arranque PXE con imágenes de arranque personalizadas.</li>
 <li><b>Despliegue sin intervención.</b> Desde la versión de abril de 2026, WDS ya no admite por defecto el despliegue sin intervención (hands-free). Microsoft enlaza su guía de refuerzo desde la misma página.</li>
 </ul>
-<p>La tabla no trata las imágenes de captura, así que no la uso para valorar el paso de captura.</p>
+<p>La tabla no trata las imágenes de captura, así que no la uso para valorar el paso de captura. Mi despliegue de referencia usa una de las imágenes de arranque de abajo. Qué build es, y dónde queda en la tabla de Microsoft, está pendiente de confirmar.</p>
 <h3>Imágenes de arranque en mi laboratorio</h3>
 <div class="tbl"><table>
 <tbody>

@@ -79,7 +79,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <li>מדיית ההתקנה הרשמית של Windows 11 <b dir="ltr">en-US</b> מ-Microsoft (קובץ ISO).</li>
 <li>מחשב טכנאי עם Windows, PowerShell בהרשאות מנהל, ורכיב <b>Deployment Tools</b> של Windows ADK (DISM ו-Oscdimg).</li>
 <li>מחשב ייחוס (Reference). גם מכונה וירטואלית מתאימה.</li>
-<li>שרת WDS ו-Boot Image ללכידה, רק בשביל הגרסה המותקנת מראש (ראו <a href="/he/guide/wds/">לכידה עם WDS ופתרון תקלות</a>).</li>
+<li>שרת WDS עם Boot Image להתקנה ו-Capture Image ללכידה, רק בשביל הגרסה המותקנת מראש (ראו <a href="/he/guide/wds/">לכידה עם WDS ופתרון תקלות</a>).</li>
 <li>קובצי ההתקנה שלכם, וקובץ תשובות משלכם בלי סיסמאות או מפתחות אמיתיים.</li>
 </ul>
 <p>כל הדוגמאות משתמשות במשתנים האלה, כך שמשנים שורה אחת בלבד:</p>
@@ -198,14 +198,14 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <span class="step">שלב 3</span>
 <p>ה-Image המותקן מראש נוצר מהתקנה של ה-AIO על מחשב ייחוס. כשמשתמש הקצה מתקין, ה-Image המותקן מראש שהוא בוחר כבר כולל את התוכנות שלו, ולכן הוא מותקן ועובד בלי אינטרנט.</p>
 <ol>
-<li><b>מתקינים את ה-AIO על מחשב הייחוס בלי קובץ התשובות.</b> בבנייה הזו אני משאיר את <code>Autounattend.xml</code> של ה-ISO מחוץ להתקנת הייחוס, כדי שההתקנה תיעצר ב-OOBE ולא תתחבר לבד.</li>
-<li><b>במסך OOBE לוחצים <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
-<li><b>מכינים את ההתקנה.</b> בודקים שהתוכנות מ-SetupComplete.cmd מותקנות ונפתחות, וקוראים את <code>SetupComplete.log</code>.</li>
+<li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
+<li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
+<li><b>מכינים את ההתקנה.</b> בודקים שהתוכנות מ-SetupComplete.cmd מותקנות ונפתחות, וקוראים את <code>SetupComplete.log</code>. לפני שהמחשב נכבה, אני גם מכין את מאפייני ה-GPT של מחיצת ה-Windows שזיהיתי, כדי שהכונן יהיה מוכן כשאשף הלכידה עולה (ראו <a href="/he/guide/wds/#capture">בעמוד של WDS</a>).</li>
 <li><b>מריצים Sysprep עם generalize, ‏OOBE וכיבוי:</b></li>
 </ol>
 <figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown</code></pre></figure>
 <ol start="5">
-<li><b>מאתחלים ישר לסביבת הלכידה של WDS.</b> לא נותנים למחשב לעלות שוב ל-Windows: ההפעלה הרגילה הבאה מתחילה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל (generalized). מאתחלים מהרשת ובוחרים את ה-Boot Image של הלכידה. העמוד הבא מסביר את הלכידה.</li>
+<li><b>לכידה דרך PXE.</b> כשהמחשב כבוי, אני מפעיל ב-WDS רק את ה-Capture Image שהכנתי מראש. אתחול ה-PXE הבא נכנס ישר לאשף הלכידה. לא נותנים למחשב לעלות ל-Windows מהדיסק שלו באמצע: הפעלה רגילה מתחילה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל (generalized). העמוד הבא מסביר את הלכידה.</li>
 </ol>
 <div class="callout warn"><b>כדאי לבדוק</b><p>הקובץ SetupComplete.cmd נשאר ב-<code>Windows\Setup\Scripts</code> אחרי Sysprep, ו-Windows Setup מריץ אותו שוב בסוף ההתקנה הבאה. החליטו אם ה-Image המותקן מראש משאיר אותו, ובדקו מה הוא עושה במחשב בלי אינטרנט.</p></div>
         </section>

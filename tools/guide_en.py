@@ -23,7 +23,7 @@ GUIDE = dict(
 <li>Official Windows 11 <b>en-US</b> installation media from Microsoft (an ISO).</li>
 <li>A Windows technician PC with an elevated PowerShell and the <b>Deployment Tools</b> of the Windows ADK (DISM and Oscdimg).</li>
 <li>A reference machine. A virtual machine is fine.</li>
-<li>A WDS server and a capture boot image, for the Preinstalled build only (see <a href="[[wds]]">WDS capture and troubleshooting</a>).</li>
+<li>A WDS server with a deployment boot image and a capture image, for the Preinstalled build only (see <a href="[[wds]]">WDS capture and troubleshooting</a>).</li>
 <li>Your installers, and your own answer file with no real passwords or keys in it.</li>
 </ul>
 <p>Every sample below uses these variables, so you only change one line:</p>
@@ -68,14 +68,14 @@ GUIDE = dict(
 <span class="step">Step 3</span>
 <p>The Preinstalled image is made by deploying the AIO on a reference machine. At end-user deployment the chosen Preinstalled image already contains its apps, so it installs and works offline.</p>
 <ol>
-<li><b>Deploy the AIO on the reference machine without the answer file.</b> For this build I leave the ISO's <code>Autounattend.xml</code> out of the reference deployment, so setup stops at OOBE instead of signing in on its own.</li>
+<li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
-<li><b>Prepare the installation.</b> Check that the apps from SetupComplete.cmd are installed and open, and read <code>SetupComplete.log</code>.</li>
+<li><b>Prepare the installation.</b> Check that the apps from SetupComplete.cmd are installed and open, and read <code>SetupComplete.log</code>. Before the machine powers off, I also prepare the GPT attributes of the identified Windows partition, so the volume is ready when the Capture Wizard starts (see <a href="[[wds]]#capture">the WDS page</a>).</li>
 <li><b>Sysprep with generalize, OOBE and shutdown:</b></li>
 </ol>
 [[code:sysprep]]
 <ol start="5">
-<li><b>Boot straight into the WDS capture environment.</b> Do not let the machine start Windows again: the next normal start begins the specialize pass and OOBE, and the image is no longer generalized. Start it from the network and pick the capture boot image. The next page covers the capture.</li>
+<li><b>Capture over PXE.</b> With the machine powered off, I enable only my prebuilt WDS Capture Image. The next PXE boot goes straight into the Capture Wizard. Do not let the machine start Windows from its disk in between: a normal start begins the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
 </ol>
 <div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd is still in <code>Windows\\Setup\\Scripts</code> after Sysprep, and Windows Setup runs it again at the end of the next deployment. Decide whether the Preinstalled image keeps it, and test what it does on a machine without internet.</p></div>
 '''),
@@ -179,7 +179,12 @@ WDS = dict(
     lede="Step 4 of the technician guide: capture the generalized reference machine with Windows Deployment Services, and what to check when the capture wizard does not show the Windows volume.",
     sections=[
 ("capture", "Capture the reference machine", '''
-<p>After <code>sysprep /generalize /oobe /shutdown</code>, start the reference machine from the network, not from its disk, and pick the capture boot image. In the capture wizard:</p>
+<p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
+<ol>
+<li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
+<li><b>Capture.</b> Once Sysprep has powered off the prepared machine, only my prebuilt WDS Capture Image is enabled. The next PXE boot takes the machine directly into the Capture Wizard.</li>
+</ol>
+<p>I prefer to prepare the GPT attributes of the identified Windows partition before the machine powers off, so the volume is ready when the Capture Wizard starts. In the Capture Wizard:</p>
 <ol>
 <li>Choose the Windows volume to capture.</li>
 <li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
@@ -188,7 +193,7 @@ WDS = dict(
 <p>The result becomes index 1 (Full) in <a href="[[guide]]#assemble">step 5 of the guide</a>.</p>
 '''),
 ("volume", "The Windows volume is missing", '''
-<p>If the wizard does not list the Windows volume, first find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as troubleshooting. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>
@@ -235,7 +240,7 @@ WDS = dict(
 <li><b>PXE boot of custom boot images still works.</b> Microsoft says the change does not affect PXE booting devices with custom boot images.</li>
 <li><b>Hands-free deployment.</b> Since the April 2026 release, WDS no longer supports hands-free deployment by default. Microsoft links its hardening guidance from the same page.</li>
 </ul>
-<p>The matrix does not cover capture images, so I do not use it to judge the capture step.</p>
+<p>The matrix does not cover capture images, so I do not use it to judge the capture step. My reference deployment uses one of the boot images below. Which build that is, and where it sits in Microsoft's matrix, is still being confirmed.</p>
 <h3>Boot images in my lab</h3>
 <div class="tbl"><table>
 <tbody>
