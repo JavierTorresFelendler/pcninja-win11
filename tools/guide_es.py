@@ -69,7 +69,7 @@ GUIDE = dict(
 <ol>
 <li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
 <li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
-<li><b>Prepara la instalación.</b> Comprueba que los programas de SetupComplete.cmd están instalados y se abren, y lee <code>SetupComplete.log</code>.</li>
+<li><b>Revísala antes de Sysprep.</b> En modo auditoría verifico la instalación preparada: los programas de SetupComplete.cmd están instalados y se abren, y el registro (<code>%WINDIR%\\Logs\\SetupComplete.log</code> en el ejemplo) muestra sus códigos de salida. También borro cachés y compruebo que no queden cuentas ni perfiles no deseados de la instalación. Elige tus propios pasos de limpieza, y no borres la plantilla del perfil Default ni ninguna cuenta integrada.</li>
 <li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente.</li>
 </ol>
 [[code:sysprep]]
@@ -80,7 +80,8 @@ GUIDE = dict(
 <ol start="6">
 <li><b>Apaga a mano y captura por PXE.</b> Dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
 </ol>
-<div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd sigue en <code>Windows\\Setup\\Scripts</code> después de Sysprep, y Windows Setup lo vuelve a ejecutar al final de la siguiente instalación. Decide si la imagen Preinstalada lo conserva, y prueba lo que hace en un equipo sin internet.</p></div>
+<div class="callout lab"><b>[[ui:lab]]</b><p>En mis builds, cuando reviso en modo auditoría, los scripts de instalación ya no están en <code>%WINDIR%\\Setup\\Scripts</code>, sin ningún paso manual para quitarlos.</p></div>
+<div class="callout warn"><b>[[ui:warn]]</b><p>La <a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">documentación de Microsoft sobre SetupComplete</a> explica cómo se ejecuta el script y dónde lo registra Setup. No promete que se borren un script personalizado ni los instaladores que están a su lado. Antes de capturar, mira <code>%WINDIR%\\Setup\\Scripts</code> en tu propio equipo de referencia: lo que quede ahí entra en la imagen Preinstalada, y Windows Setup ejecuta el SetupComplete.cmd que encuentre al final de la siguiente instalación.</p></div>
 '''),
 ("capture", "4. Capturar con WDS", '''
 <span class="step">Paso 4</span>

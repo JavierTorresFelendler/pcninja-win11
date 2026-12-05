@@ -70,7 +70,7 @@ GUIDE = dict(
 <ol>
 <li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
-<li><b>Prepare the installation.</b> Check that the apps from SetupComplete.cmd are installed and open, and read <code>SetupComplete.log</code>.</li>
+<li><b>Inspect it before Sysprep.</b> In Audit Mode I verify the prepared installation: the apps from SetupComplete.cmd are installed and open, and the log (<code>%WINDIR%\\Logs\\SetupComplete.log</code> in the sample) shows their exit codes. I also clear caches and check for unwanted accounts or profiles left over from setup. Choose your own cleanup steps, and do not delete the Default profile template or any built-in account.</li>
 <li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully.</li>
 </ol>
 [[code:sysprep]]
@@ -81,7 +81,8 @@ GUIDE = dict(
 <ol start="6">
 <li><b>Shut down by hand, then capture over PXE.</b> I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
 </ol>
-<div class="callout warn"><b>[[ui:warn]]</b><p>SetupComplete.cmd is still in <code>Windows\\Setup\\Scripts</code> after Sysprep, and Windows Setup runs it again at the end of the next deployment. Decide whether the Preinstalled image keeps it, and test what it does on a machine without internet.</p></div>
+<div class="callout lab"><b>[[ui:lab]]</b><p>On my builds, when I check in Audit Mode, the setup scripts are already gone from <code>%WINDIR%\\Setup\\Scripts</code>, without any manual step to remove them.</p></div>
+<div class="callout warn"><b>[[ui:warn]]</b><p>Microsoft's <a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">SetupComplete documentation</a> describes how the script runs and where Setup logs it. It does not promise that a custom script, or the installers next to it, are deleted. Before you capture, look in <code>%WINDIR%\\Setup\\Scripts</code> on your own reference machine: anything left there goes into the Preinstalled image, and Windows Setup runs a SetupComplete.cmd it finds at the end of the next deployment.</p></div>
 '''),
 ("capture", "4. Capture with WDS", '''
 <span class="step">Step 4</span>

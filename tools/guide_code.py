@@ -66,7 +66,8 @@ dism /Unmount-Image /MountDir:"$Mount\aio" /Commit
 "setupcomplete": ("SetupComplete.cmd", r'''@echo off
 rem Runs as SYSTEM at the end of Windows Setup. Each installer finishes before the next starts.
 cd /d "%~dp0"
-set "LOG=%WINDIR%\Setup\Scripts\SetupComplete.log"
+rem The log lives outside the Scripts folder, so you can still read it later.
+set "LOG=%WINDIR%\Logs\SetupComplete.log"
 
 echo %DATE% %TIME% 7-Zip>>"%LOG%"
 start "" /wait "7z2600-x64.exe" /S

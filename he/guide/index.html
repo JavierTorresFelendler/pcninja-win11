@@ -152,7 +152,8 @@ dism /Unmount-Image /MountDir:"$Mount\aio" /Commit
 <figure class="code"><figcaption class="lbl">SetupComplete.cmd</figcaption><pre dir="ltr"><code>@echo off
 rem Runs as SYSTEM at the end of Windows Setup. Each installer finishes before the next starts.
 cd /d "%~dp0"
-set "LOG=%WINDIR%\Setup\Scripts\SetupComplete.log"
+rem The log lives outside the Scripts folder, so you can still read it later.
+set "LOG=%WINDIR%\Logs\SetupComplete.log"
 
 echo %DATE% %TIME% 7-Zip&gt;&gt;"%LOG%"
 start "" /wait "7z2600-x64.exe" /S
@@ -200,7 +201,7 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <ol>
 <li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
 <li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
-<li><b>מכינים את ההתקנה.</b> בודקים שהתוכנות מ-SetupComplete.cmd מותקנות ונפתחות, וקוראים את <code>SetupComplete.log</code>.</li>
+<li><b>בודקים לפני Sysprep.</b> ב-Audit Mode אני מוודא את ההתקנה המוכנה: התוכנות מ-SetupComplete.cmd מותקנות ונפתחות, והלוג (<code>%WINDIR%\Logs\SetupComplete.log</code> בדוגמה) מציג את קודי היציאה שלהן. אני גם מנקה מטמונים ובודק שלא נשארו מההתקנה חשבונות או פרופילים לא רצויים. בחרו את שלבי הניקוי שלכם, ואל תמחקו את תבנית הפרופיל Default או חשבון מובנה כלשהו.</li>
 <li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה.</li>
 </ol>
 <figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
@@ -223,7 +224,8 @@ shutdown /s /t 0         &lt;- then PXE-boot into the Capture Wizard, not from t
 <ol start="6">
 <li><b>מכבים ידנית ולוכדים דרך PXE.</b> אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
 </ol>
-<div class="callout warn"><b>כדאי לבדוק</b><p>הקובץ SetupComplete.cmd נשאר ב-<code>Windows\Setup\Scripts</code> אחרי Sysprep, ו-Windows Setup מריץ אותו שוב בסוף ההתקנה הבאה. החליטו אם ה-Image המותקן מראש משאיר אותו, ובדקו מה הוא עושה במחשב בלי אינטרנט.</p></div>
+<div class="callout lab"><b>מהמעבדה שלי</b><p>ב-Builds שלי, כשאני בודק ב-Audit Mode, סקריפטי ההתקנה כבר לא נמצאים ב-<code>%WINDIR%\Setup\Scripts</code>, בלי שום שלב ידני שמוחק אותם.</p></div>
+<div class="callout warn"><b>כדאי לבדוק</b><p><a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">התיעוד של Microsoft על SetupComplete</a> מתאר איך הסקריפט רץ ואיפה Setup רושם אותו בלוג. הוא לא מבטיח שסקריפט מותאם, או המתקינים שלידו, יימחקו. לפני הלכידה, בדקו את <code>%WINDIR%\Setup\Scripts</code> במחשב הייחוס שלכם: מה שנשאר שם נכנס ל-Image המותקן מראש, ו-Windows Setup מריץ את SetupComplete.cmd שהוא מוצא בסוף ההתקנה הבאה.</p></div>
         </section>
         <section id="capture">
           <h2>4. לכידה עם WDS</h2>
