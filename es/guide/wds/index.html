@@ -68,7 +68,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <p>El equipo de referencia pasa por dos arranques PXE. Para cada uno habilito solo una imagen de arranque en WDS:</p>
 <ol>
 <li><b>Despliegue.</b> Solo está habilitada la imagen de arranque de despliegue. El arranque desatendido de WDS llega a la selección de disco y partición, donde elijo el destino. La instalación continúa hasta OOBE, donde entro en modo auditoría con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Captura.</b> En modo auditoría ejecuto Sysprep con OOBE, Generalize y Quit, y espero a que termine. Con el equipo todavía encendido, reviso en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="/es/guide/#reference">el paso 3 de la guía</a>). Después lo apago a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
+<li><b>Captura.</b> En modo auditoría reviso primero en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="/es/guide/#reference">el paso 3 de la guía</a>). Después ejecuto Sysprep con OOBE, Generalize y Quit, espero a que termine, apago el equipo a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
 </ol>
 <p>En el asistente de captura:</p>
 <ol>
@@ -86,7 +86,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>No aparece el volumen de Windows</h2>
-<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo en el entorno de captura. Averigua primero cuál de estos dos problemas tienes:</p>
+<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo, en modo auditoría antes de Sysprep o en el entorno de captura si el tuyo ofrece un símbolo del sistema. Averigua primero cuál de estos dos problemas tienes:</p>
 <div class="tbl"><table>
 <thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
 <tbody>
@@ -94,8 +94,9 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <tr><td>El disco y la partición de Windows están, pero la partición no tiene una letra de unidad utilizable</td><td>La partición existe, pero el entorno de captura no la monta con letra.</td><td>Examínala primero (abajo). Cambia solo la partición que identificaste como Windows.</td></tr>
 </tbody></table></div>
 <h3>Examina antes de cambiar nada</h3>
-<p>Abre un símbolo del sistema en el entorno de captura (<kbd>Shift</kbd>+<kbd>F10</kbd>) y mira el disco, el tipo de partición y sus atributos. El texto después de las flechas es una nota: no lo escribas.</p>
-<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+<p>Muchas imágenes basadas en WinPE abren un símbolo del sistema con <kbd>Shift</kbd>+<kbd>F10</kbd>. No lo he comprobado en mi imagen de captura y no forma parte de mi procedimiento. Si la tuya no tiene símbolo del sistema, haz esta revisión en modo auditoría antes de Sysprep.</p>
+<p>Abre un símbolo del sistema y mira el disco, el tipo de partición y sus atributos. El texto después de las flechas es una nota: no lo escribas.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in a command prompt in the capture environment, if yours offers one</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
 list partition
@@ -113,13 +114,14 @@ list volume</code></pre></figure>
 </tbody></table></div>
 <p>Confirma que es la partición de Windows por su tamaño y su tipo, y con <code>list volume</code> (sistema de archivos NTFS). Después lee sus atributos en <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
 <h3>La solución que uso</h3>
-<div class="callout lab"><b>De mi laboratorio</b><p>Cuando lo he diagnosticado en la partición de Windows identificada, borro sus atributos GPT, le asigno una letra de unidad y en el asistente pulso <b>Atrás</b> y luego <b>Siguiente</b> para que vuelva a buscar los volúmenes. En un equipo fue el disco 0, partición 3. Es un ejemplo, no un número para copiar.</p></div>
+<div class="callout lab"><b>De mi laboratorio</b><p>Hago este cambio en modo auditoría, antes de Sysprep (<a href="/es/guide/#reference">el paso 3 de la guía</a>): en la partición de Windows identificada borro sus atributos GPT. En un equipo fue el disco 0, partición 3. Es un ejemplo, no un número para copiar.</p></div>
 <figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
 select partition 3       &lt;- same example partition: check it again before changing it
 gpt attributes=0x0000000000000000
 assign letter=W
 detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
 exit</code></pre></figure>
+<p>Si haces el cambio en el entorno de captura, asigna además una letra de unidad a la partición y pulsa <b>Atrás</b> y luego <b>Siguiente</b> en el asistente para que vuelva a buscar los volúmenes.</p>
 <div class="callout warn"><b>Comprueba esto</b>
 <ul>
 <li>Nunca copies un número de partición de una guía. Selecciona el disco y la partición que identificaste en <b>este</b> equipo, y vuelve a revisar <code>detail partition</code> antes de cambiarla.</li>

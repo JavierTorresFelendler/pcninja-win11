@@ -202,15 +202,9 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
 <li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
 <li><b>בודקים לפני Sysprep.</b> ב-Audit Mode אני מוודא את ההתקנה המוכנה: התוכנות מ-SetupComplete.cmd מותקנות ונפתחות, והלוג (<code>%WINDIR%\Logs\SetupComplete.log</code> בדוגמה) מציג את קודי היציאה שלהן. אני גם מנקה מטמונים ובודק אם נשארו מההתקנה חשבונות או פרופילים. אם חשבון ההתקנה <code>defaultuser0</code> עדיין קיים, אני מסיר את החשבון ואת קובצי הפרופיל שלו לפני Sysprep והלכידה. משאירים את תבנית פרופיל ברירת המחדל של Windows, ‏<code>C:\Users\Default</code>, ואת כל החשבונות המובנים.</li>
-<li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה.</li>
+<li><b>בודקים את מחיצת ה-Windows, עדיין ב-Audit Mode ולפני Sysprep.</b> ב-DiskPart מזהים את מחיצת ה-Windows ובודקים את מאפייני ה-GPT שלה. כשצריך, אני מנקה את המאפיינים במחיצה המאומתת הזו, כדי שאשף הלכידה יראה את הכונן. מספרי הדיסק והמחיצה תלויים במחשב, והטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו. לא נוגעים במחיצות EFI, ‏MSR ו-Recovery.</li>
 </ol>
-<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
-rem Wait for Sysprep to finish. If it fails, read:
-rem %WINDIR%\System32\Sysprep\Panther\setuperr.log</code></pre></figure>
-<ol start="5">
-<li><b>בודקים את מחיצת ה-Windows כשהמחשב עדיין דולק.</b> ב-DiskPart מזהים את מחיצת ה-Windows ובודקים את מאפייני ה-GPT שלה. כשצריך, אני מנקה את המאפיינים במחיצה המאומתת הזו, כדי שאשף הלכידה יראה את הכונן. מספרי הדיסק והמחיצה תלויים במחשב, והטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו. לא נוגעים במחיצות EFI, ‏MSR ו-Recovery.</li>
-</ol>
-<figure class="code"><figcaption class="lbl">Command Prompt (admin), after Sysprep /quit, Windows still running</figcaption><pre dir="ltr"><code>diskpart
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode, before Sysprep</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
 list partition
@@ -218,11 +212,18 @@ select partition 3       &lt;- the Windows partition you identified; 3 is only a
 detail partition         &lt;- check Type, size, the C: volume and the GPT attributes
 gpt attributes=0x0000000000000000   &lt;- only if needed, only on this verified partition
 detail partition
-exit
-
-shutdown /s /t 0         &lt;- then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
+exit</code></pre></figure>
+<ol start="5">
+<li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה, ואז מכבים ידנית.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
+rem Wait for Sysprep to finish. If it fails, read:
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log
+rem When it has finished, shut down by hand:
+shutdown /s /t 0
+rem Then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
 <ol start="6">
-<li><b>מכבים ידנית ולוכדים דרך PXE.</b> אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
+<li><b>לוכדים דרך PXE.</b> כשהמחשב כבוי, אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
 </ol>
 <div class="callout lab"><b>מהמעבדה שלי</b><p>ב-Builds שלי, כשאני בודק ב-Audit Mode, סקריפטי ההתקנה כבר לא נמצאים ב-<code>%WINDIR%\Setup\Scripts</code>, בלי שום שלב ידני שמוחק אותם.</p></div>
 <div class="callout warn"><b>כדאי לבדוק</b><p><a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">התיעוד של Microsoft על SetupComplete</a> מתאר איך הסקריפט רץ ואיפה Setup רושם אותו בלוג. הוא לא מבטיח שסקריפט מותאם, או המתקינים שלידו, יימחקו. לפני הלכידה, בדקו את <code>%WINDIR%\Setup\Scripts</code> במחשב הייחוס שלכם: מה שנשאר שם נכנס ל-Image המותקן מראש, ו-Windows Setup מריץ את SetupComplete.cmd שהוא מוצא בסוף ההתקנה הבאה.</p></div>

@@ -202,15 +202,9 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
 <li><b>Inspect it before Sysprep.</b> In Audit Mode I verify the prepared installation: the apps from SetupComplete.cmd are installed and open, and the log (<code>%WINDIR%\Logs\SetupComplete.log</code> in the sample) shows their exit codes. I also clear caches and check for accounts or profiles left over from setup. If the setup account <code>defaultuser0</code> is still there, I remove that account and its profile files before Sysprep and capture. Keep the Windows default profile template, <code>C:\Users\Default</code>, and every built-in account.</li>
-<li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully.</li>
+<li><b>Check the Windows partition, still in Audit Mode, before Sysprep.</b> In DiskPart, identify the Windows partition and inspect its GPT attributes. When needed, I clear the attributes on that verified partition, so the Capture Wizard can see the volume. Disk and partition numbers depend on the machine, and the text after the arrows is a note, not something to type. Leave the EFI, MSR and Recovery partitions alone.</li>
 </ol>
-<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
-rem Wait for Sysprep to finish. If it fails, read:
-rem %WINDIR%\System32\Sysprep\Panther\setuperr.log</code></pre></figure>
-<ol start="5">
-<li><b>Check the Windows partition while the machine is still running.</b> In DiskPart, identify the Windows partition and inspect its GPT attributes. When needed, I clear the attributes on that verified partition, so the Capture Wizard can see the volume. Disk and partition numbers depend on the machine, and the text after the arrows is a note, not something to type. Leave the EFI, MSR and Recovery partitions alone.</li>
-</ol>
-<figure class="code"><figcaption class="lbl">Command Prompt (admin), after Sysprep /quit, Windows still running</figcaption><pre dir="ltr"><code>diskpart
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode, before Sysprep</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
 list partition
@@ -218,11 +212,18 @@ select partition 3       &lt;- the Windows partition you identified; 3 is only a
 detail partition         &lt;- check Type, size, the C: volume and the GPT attributes
 gpt attributes=0x0000000000000000   &lt;- only if needed, only on this verified partition
 detail partition
-exit
-
-shutdown /s /t 0         &lt;- then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
+exit</code></pre></figure>
+<ol start="5">
+<li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully, then shut down by hand.</li>
+</ol>
+<figure class="code"><figcaption class="lbl">Command Prompt (admin), in Audit Mode</figcaption><pre dir="ltr"><code>%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
+rem Wait for Sysprep to finish. If it fails, read:
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log
+rem When it has finished, shut down by hand:
+shutdown /s /t 0
+rem Then PXE-boot into the Capture Wizard, not from the disk</code></pre></figure>
 <ol start="6">
-<li><b>Shut down by hand, then capture over PXE.</b> I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
+<li><b>Capture over PXE.</b> With the machine off, I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
 </ol>
 <div class="callout lab"><b>From my lab</b><p>On my builds, when I check in Audit Mode, the setup scripts are already gone from <code>%WINDIR%\Setup\Scripts</code>, without any manual step to remove them.</p></div>
 <div class="callout warn"><b>Check this</b><p>Microsoft's <a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">SetupComplete documentation</a> describes how the script runs and where Setup logs it. It does not promise that a custom script, or the installers next to it, are deleted. Before you capture, look in <code>%WINDIR%\Setup\Scripts</code> on your own reference machine: anything left there goes into the Preinstalled image, and Windows Setup runs a SetupComplete.cmd it finds at the end of the next deployment.</p></div>

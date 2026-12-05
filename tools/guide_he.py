@@ -70,15 +70,15 @@ GUIDE = dict(
 <li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
 <li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
 <li><b>בודקים לפני Sysprep.</b> ב-Audit Mode אני מוודא את ההתקנה המוכנה: התוכנות מ-SetupComplete.cmd מותקנות ונפתחות, והלוג (<code>%WINDIR%\\Logs\\SetupComplete.log</code> בדוגמה) מציג את קודי היציאה שלהן. אני גם מנקה מטמונים ובודק אם נשארו מההתקנה חשבונות או פרופילים. אם חשבון ההתקנה <code>defaultuser0</code> עדיין קיים, אני מסיר את החשבון ואת קובצי הפרופיל שלו לפני Sysprep והלכידה. משאירים את תבנית פרופיל ברירת המחדל של Windows, ‏<code>C:\\Users\\Default</code>, ואת כל החשבונות המובנים.</li>
-<li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה.</li>
-</ol>
-[[code:sysprep]]
-<ol start="5">
-<li><b>בודקים את מחיצת ה-Windows כשהמחשב עדיין דולק.</b> ב-DiskPart מזהים את מחיצת ה-Windows ובודקים את מאפייני ה-GPT שלה. כשצריך, אני מנקה את המאפיינים במחיצה המאומתת הזו, כדי שאשף הלכידה יראה את הכונן. מספרי הדיסק והמחיצה תלויים במחשב, והטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו. לא נוגעים במחיצות EFI, ‏MSR ו-Recovery.</li>
+<li><b>בודקים את מחיצת ה-Windows, עדיין ב-Audit Mode ולפני Sysprep.</b> ב-DiskPart מזהים את מחיצת ה-Windows ובודקים את מאפייני ה-GPT שלה. כשצריך, אני מנקה את המאפיינים במחיצה המאומתת הזו, כדי שאשף הלכידה יראה את הכונן. מספרי הדיסק והמחיצה תלויים במחשב, והטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו. לא נוגעים במחיצות EFI, ‏MSR ו-Recovery.</li>
 </ol>
 [[code:dp_ready]]
+<ol start="5">
+<li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה, ואז מכבים ידנית.</li>
+</ol>
+[[code:sysprep]]
 <ol start="6">
-<li><b>מכבים ידנית ולוכדים דרך PXE.</b> אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
+<li><b>לוכדים דרך PXE.</b> כשהמחשב כבוי, אני משאיר ב-WDS מופעל רק את ה-Capture Image שהכנתי מראש, ומאתחל ב-PXE ישר לאשף הלכידה. אסור ש-Windows המוכלל יעלה מהדיסק המקומי באמצע: הפעלה רגילה מריצה את שלב specialize ואת OOBE, וה-Image כבר לא מוכלל. העמוד הבא מסביר את הלכידה.</li>
 </ol>
 <div class="callout lab"><b>[[ui:lab]]</b><p>ב-Builds שלי, כשאני בודק ב-Audit Mode, סקריפטי ההתקנה כבר לא נמצאים ב-<code>%WINDIR%\\Setup\\Scripts</code>, בלי שום שלב ידני שמוחק אותם.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b><p><a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">התיעוד של Microsoft על SetupComplete</a> מתאר איך הסקריפט רץ ואיפה Setup רושם אותו בלוג. הוא לא מבטיח שסקריפט מותאם, או המתקינים שלידו, יימחקו. לפני הלכידה, בדקו את <code>%WINDIR%\\Setup\\Scripts</code> במחשב הייחוס שלכם: מה שנשאר שם נכנס ל-Image המותקן מראש, ו-Windows Setup מריץ את SetupComplete.cmd שהוא מוצא בסוף ההתקנה הבאה.</p></div>
@@ -186,7 +186,7 @@ WDS = dict(
 <p>מחשב הייחוס עובר שני אתחולי PXE. בכל אחד מהם אני מפעיל ב-WDS רק Boot Image אחד:</p>
 <ol>
 <li><b>התקנה.</b> רק ה-Boot Image של ההתקנה מופעל. אתחול ה-WDS האוטומטי מגיע לבחירת הדיסק והמחיצה, ושם אני בוחר את היעד. ההתקנה ממשיכה עד OOBE, ושם אני נכנס ל-Audit Mode עם <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</li>
-<li><b>לכידה.</b> ב-Audit Mode אני מריץ Sysprep עם OOBE, ‏Generalize ו-Quit, ומחכה שיסתיים. כשהמחשב עדיין דולק, אני בודק ב-DiskPart את מאפייני ה-GPT של מחיצת ה-Windows, ואם צריך מנקה אותם במחיצה המאומתת הזו (ראו <a href="[[guide]]#reference">שלב 3 במדריך</a>). אחר כך אני מכבה ידנית, משאיר מופעל רק את ה-Capture Image שהכנתי מראש, ואתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
+<li><b>לכידה.</b> ב-Audit Mode אני בודק קודם ב-DiskPart את מאפייני ה-GPT של מחיצת ה-Windows, ואם צריך מנקה אותם במחיצה המאומתת הזו (ראו <a href="[[guide]]#reference">שלב 3 במדריך</a>). אחר כך אני מריץ Sysprep עם OOBE, ‏Generalize ו-Quit, מחכה שיסתיים, מכבה ידנית, משאיר מופעל רק את ה-Capture Image שהכנתי מראש, ואתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
 </ol>
 <p>באשף הלכידה:</p>
 <ol>
@@ -203,7 +203,7 @@ WDS = dict(
 <p>קובץ ה-WIM נשמר בתיקייה המשותפת של המחשב המארח, ואפשר לייבא אותו ל-WDS אחר כך אם רוצים. זו גם הלכידה המלאה שהופכת לאינדקס 1 (מלאה) ב<a href="[[guide]]#assemble">שלב 5 במדריך</a>, ושם הדוגמה קוראת לה <code>capture-full.wim</code>.</p>
 '''),
 ("volume", "כונן ה-Windows לא מופיע", '''
-<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים כחלופה בשלבים שלמטה בסביבת הלכידה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
+<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים כחלופה בשלבים שלמטה, ב-Audit Mode לפני Sysprep, או בסביבת הלכידה אם יש בה שורת פקודה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
 <div class="tbl"><table>
 <thead><tr><th>מה diskpart מציג</th><th>סיבה סבירה</th><th>מה לעשות</th></tr></thead>
 <tbody>
@@ -211,7 +211,8 @@ WDS = dict(
 <tr><td>הדיסק ומחיצת ה-Windows קיימים, אבל למחיצה אין אות כונן שאפשר להשתמש בה</td><td>המחיצה קיימת, אבל סביבת הלכידה לא טוענת אותה עם אות.</td><td>קודם בודקים אותה (למטה). משנים רק את המחיצה שזיהיתם כמחיצת Windows.</td></tr>
 </tbody></table></div>
 <h3>בודקים לפני שמשנים משהו</h3>
-<p>פותחים שורת פקודה בסביבת הלכידה (<bdi dir="ltr"><kbd>Shift</kbd>+<kbd>F10</kbd></bdi>) ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
+<p>הרבה Images שמבוססים על WinPE פותחים שורת פקודה עם <bdi dir="ltr"><kbd>Shift</kbd>+<kbd>F10</kbd></bdi>. לא בדקתי את זה ב-Capture Image שלי, וזה לא חלק מהתהליך שלי. אם אין בסביבה שלכם שורת פקודה, עושים את הבדיקה הזו ב-Audit Mode לפני Sysprep.</p>
+<p>פותחים שורת פקודה ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
 [[code:dp_inspect]]
 <p>בדיסק GPT, ה-<b>Type</b> של המחיצה אומר מה היא:</p>
 <div class="tbl"><table>
@@ -224,8 +225,9 @@ WDS = dict(
 </tbody></table></div>
 <p>מוודאים שזו מחיצת ה-Windows לפי הגודל והסוג, ולפי <code>list volume</code> (מערכת קבצים NTFS). אחר כך קוראים את המאפיינים שלה ב-<code>detail partition</code>: ‏<i dir="ltr">Hidden</i>, ‏<i dir="ltr">Required</i>, ‏<i dir="ltr">No default drive letter</i>.</p>
 <h3>הפתרון שאני משתמש בו</h3>
-<div class="callout lab"><b>[[ui:lab]]</b><p>כשאבחנתי את זה במחיצת ה-Windows שזיהיתי, אני מנקה את מאפייני ה-GPT שלה, נותן לה אות כונן, ובאשף לוחץ <b>Back</b> ואז <b>Next</b> כדי שיסרוק את הכוננים מחדש. במחשב אחד זה היה דיסק 0, מחיצה 3. זו דוגמה, לא מספר להעתיק.</p></div>
+<div class="callout lab"><b>[[ui:lab]]</b><p>אני עושה את השינוי הזה ב-Audit Mode, לפני Sysprep (<a href="[[guide]]#reference">שלב 3 במדריך</a>): במחיצת ה-Windows שזיהיתי אני מנקה את מאפייני ה-GPT שלה. במחשב אחד זה היה דיסק 0, מחיצה 3. זו דוגמה, לא מספר להעתיק.</p></div>
 [[code:dp_fix]]
+<p>אם עושים את השינוי בסביבת הלכידה, נותנים למחיצה גם אות כונן, ואז לוחצים באשף <b>Back</b> ואחר כך <b>Next</b> כדי שיסרוק את הכוננים מחדש.</p>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
 <li>אף פעם לא מעתיקים מספר מחיצה ממדריך. בוחרים את הדיסק והמחיצה שזיהיתם <b>במחשב הזה</b>, ובודקים שוב את <code>detail partition</code> לפני שמשנים.</li>

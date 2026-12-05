@@ -68,7 +68,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
 <ol>
 <li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Capture.</b> In Audit Mode I run Sysprep with OOBE, Generalize and Quit, and wait for it to finish. While the machine is still running, I check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="/guide/#reference">step 3 of the guide</a>). Then I shut it down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
+<li><b>Capture.</b> In Audit Mode I first check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="/guide/#reference">step 3 of the guide</a>). Then I run Sysprep with OOBE, Generalize and Quit, wait for it to finish, shut the machine down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
 </ol>
 <p>In the Capture Wizard:</p>
 <ol>
@@ -86,7 +86,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>The Windows volume is missing</h2>
-<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as a fallback. First find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below as a fallback, in Audit Mode before Sysprep or in the capture environment if yours offers a command prompt. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>
@@ -94,8 +94,9 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <tr><td>The disk and the Windows partition are there, but the partition has no usable drive letter</td><td>The partition exists, but the capture environment does not mount it with a letter.</td><td>Inspect it first (below). Change only the partition you identified as Windows.</td></tr>
 </tbody></table></div>
 <h3>Inspect before you change anything</h3>
-<p>Open a command prompt in the capture environment (<kbd>Shift</kbd>+<kbd>F10</kbd>) and look at the disk, the partition type and its attributes. The text after the arrows is a note, do not type it.</p>
-<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+<p>Many WinPE-based images open a command prompt with <kbd>Shift</kbd>+<kbd>F10</kbd>. I have not verified that in my capture image, and it is not part of my procedure. If yours has no command prompt, do this check in Audit Mode before Sysprep.</p>
+<p>Open a command prompt and look at the disk, the partition type and its attributes. The text after the arrows is a note, do not type it.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in a command prompt in the capture environment, if yours offers one</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
 list partition
@@ -113,13 +114,14 @@ list volume</code></pre></figure>
 </tbody></table></div>
 <p>Confirm that it is the Windows partition from its size and type, and from <code>list volume</code> (file system NTFS). Then read its attributes in <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
 <h3>The fix I use</h3>
-<div class="callout lab"><b>From my lab</b><p>When I have diagnosed it on the identified Windows partition, I clear its GPT attributes, give it a drive letter, and go <b>Back</b> and then <b>Next</b> in the wizard so it scans the volumes again. On one machine that was disk 0, partition 3. That is an example, not a number to copy.</p></div>
+<div class="callout lab"><b>From my lab</b><p>I make this change in Audit Mode, before Sysprep (<a href="/guide/#reference">step 3 of the guide</a>): on the identified Windows partition I clear its GPT attributes. On one machine that was disk 0, partition 3. That is an example, not a number to copy.</p></div>
 <figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
 select partition 3       &lt;- same example partition: check it again before changing it
 gpt attributes=0x0000000000000000
 assign letter=W
 detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
 exit</code></pre></figure>
+<p>If you make the change in the capture environment instead, also give the partition a drive letter, then go <b>Back</b> and <b>Next</b> in the wizard so it scans the volumes again.</p>
 <div class="callout warn"><b>Check this</b>
 <ul>
 <li>Never copy a partition number from a guide. Select the disk and partition you identified on <b>this</b> machine, and check <code>detail partition</code> again before you change it.</li>

@@ -71,15 +71,15 @@ GUIDE = dict(
 <li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
 <li><b>Inspect it before Sysprep.</b> In Audit Mode I verify the prepared installation: the apps from SetupComplete.cmd are installed and open, and the log (<code>%WINDIR%\\Logs\\SetupComplete.log</code> in the sample) shows their exit codes. I also clear caches and check for accounts or profiles left over from setup. If the setup account <code>defaultuser0</code> is still there, I remove that account and its profile files before Sysprep and capture. Keep the Windows default profile template, <code>C:\\Users\\Default</code>, and every built-in account.</li>
-<li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully.</li>
-</ol>
-[[code:sysprep]]
-<ol start="5">
-<li><b>Check the Windows partition while the machine is still running.</b> In DiskPart, identify the Windows partition and inspect its GPT attributes. When needed, I clear the attributes on that verified partition, so the Capture Wizard can see the volume. Disk and partition numbers depend on the machine, and the text after the arrows is a note, not something to type. Leave the EFI, MSR and Recovery partitions alone.</li>
+<li><b>Check the Windows partition, still in Audit Mode, before Sysprep.</b> In DiskPart, identify the Windows partition and inspect its GPT attributes. When needed, I clear the attributes on that verified partition, so the Capture Wizard can see the volume. Disk and partition numbers depend on the machine, and the text after the arrows is a note, not something to type. Leave the EFI, MSR and Recovery partitions alone.</li>
 </ol>
 [[code:dp_ready]]
+<ol start="5">
+<li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully, then shut down by hand.</li>
+</ol>
+[[code:sysprep]]
 <ol start="6">
-<li><b>Shut down by hand, then capture over PXE.</b> I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
+<li><b>Capture over PXE.</b> With the machine off, I leave only my prebuilt WDS Capture Image enabled and PXE-boot straight into the Capture Wizard. The generalized Windows must not start from the local disk in between: a normal start runs the specialize pass and OOBE, and the image is no longer generalized. The next page covers the capture.</li>
 </ol>
 <div class="callout lab"><b>[[ui:lab]]</b><p>On my builds, when I check in Audit Mode, the setup scripts are already gone from <code>%WINDIR%\\Setup\\Scripts</code>, without any manual step to remove them.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b><p>Microsoft's <a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">SetupComplete documentation</a> describes how the script runs and where Setup logs it. It does not promise that a custom script, or the installers next to it, are deleted. Before you capture, look in <code>%WINDIR%\\Setup\\Scripts</code> on your own reference machine: anything left there goes into the Preinstalled image, and Windows Setup runs a SetupComplete.cmd it finds at the end of the next deployment.</p></div>
@@ -187,7 +187,7 @@ WDS = dict(
 <p>The reference machine goes through two PXE boots. For each one I enable only one boot image in WDS:</p>
 <ol>
 <li><b>Deployment.</b> Only the deployment boot image is enabled. The unattended WDS boot reaches disk and partition selection, where I choose the destination. Setup continues to OOBE, where I enter Audit Mode with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Capture.</b> In Audit Mode I run Sysprep with OOBE, Generalize and Quit, and wait for it to finish. While the machine is still running, I check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="[[guide]]#reference">step 3 of the guide</a>). Then I shut it down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
+<li><b>Capture.</b> In Audit Mode I first check the Windows partition's GPT attributes in DiskPart and clear them on that verified partition if needed (see <a href="[[guide]]#reference">step 3 of the guide</a>). Then I run Sysprep with OOBE, Generalize and Quit, wait for it to finish, shut the machine down by hand, leave only my prebuilt WDS Capture Image enabled, and the next PXE boot takes the machine directly into the Capture Wizard.</li>
 </ol>
 <p>In the Capture Wizard:</p>
 <ol>
@@ -204,7 +204,7 @@ WDS = dict(
 <p>The WIM is saved on the host's share, and you can import it into WDS later if you want. It is also the full capture that becomes index 1 (Full) in <a href="[[guide]]#assemble">step 5 of the guide</a>, where the sample calls it <code>capture-full.wim</code>.</p>
 '''),
 ("volume", "The Windows volume is missing", '''
-<p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as a fallback. First find out which of two problems you have:</p>
+<p>If the wizard still does not list the Windows volume, use the steps below as a fallback, in Audit Mode before Sysprep or in the capture environment if yours offers a command prompt. First find out which of two problems you have:</p>
 <div class="tbl"><table>
 <thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>
@@ -212,7 +212,8 @@ WDS = dict(
 <tr><td>The disk and the Windows partition are there, but the partition has no usable drive letter</td><td>The partition exists, but the capture environment does not mount it with a letter.</td><td>Inspect it first (below). Change only the partition you identified as Windows.</td></tr>
 </tbody></table></div>
 <h3>Inspect before you change anything</h3>
-<p>Open a command prompt in the capture environment (<kbd>Shift</kbd>+<kbd>F10</kbd>) and look at the disk, the partition type and its attributes. The text after the arrows is a note, do not type it.</p>
+<p>Many WinPE-based images open a command prompt with <kbd>Shift</kbd>+<kbd>F10</kbd>. I have not verified that in my capture image, and it is not part of my procedure. If yours has no command prompt, do this check in Audit Mode before Sysprep.</p>
+<p>Open a command prompt and look at the disk, the partition type and its attributes. The text after the arrows is a note, do not type it.</p>
 [[code:dp_inspect]]
 <p>On a GPT disk, the partition <b>Type</b> tells you what each partition is:</p>
 <div class="tbl"><table>
@@ -225,8 +226,9 @@ WDS = dict(
 </tbody></table></div>
 <p>Confirm that it is the Windows partition from its size and type, and from <code>list volume</code> (file system NTFS). Then read its attributes in <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
 <h3>The fix I use</h3>
-<div class="callout lab"><b>[[ui:lab]]</b><p>When I have diagnosed it on the identified Windows partition, I clear its GPT attributes, give it a drive letter, and go <b>Back</b> and then <b>Next</b> in the wizard so it scans the volumes again. On one machine that was disk 0, partition 3. That is an example, not a number to copy.</p></div>
+<div class="callout lab"><b>[[ui:lab]]</b><p>I make this change in Audit Mode, before Sysprep (<a href="[[guide]]#reference">step 3 of the guide</a>): on the identified Windows partition I clear its GPT attributes. On one machine that was disk 0, partition 3. That is an example, not a number to copy.</p></div>
 [[code:dp_fix]]
+<p>If you make the change in the capture environment instead, also give the partition a drive letter, then go <b>Back</b> and <b>Next</b> in the wizard so it scans the volumes again.</p>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
 <li>Never copy a partition number from a guide. Select the disk and partition you identified on <b>this</b> machine, and check <code>detail partition</code> again before you change it.</li>

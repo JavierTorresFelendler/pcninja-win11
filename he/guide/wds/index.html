@@ -68,7 +68,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <p>מחשב הייחוס עובר שני אתחולי PXE. בכל אחד מהם אני מפעיל ב-WDS רק Boot Image אחד:</p>
 <ol>
 <li><b>התקנה.</b> רק ה-Boot Image של ההתקנה מופעל. אתחול ה-WDS האוטומטי מגיע לבחירת הדיסק והמחיצה, ושם אני בוחר את היעד. ההתקנה ממשיכה עד OOBE, ושם אני נכנס ל-Audit Mode עם <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</li>
-<li><b>לכידה.</b> ב-Audit Mode אני מריץ Sysprep עם OOBE, ‏Generalize ו-Quit, ומחכה שיסתיים. כשהמחשב עדיין דולק, אני בודק ב-DiskPart את מאפייני ה-GPT של מחיצת ה-Windows, ואם צריך מנקה אותם במחיצה המאומתת הזו (ראו <a href="/he/guide/#reference">שלב 3 במדריך</a>). אחר כך אני מכבה ידנית, משאיר מופעל רק את ה-Capture Image שהכנתי מראש, ואתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
+<li><b>לכידה.</b> ב-Audit Mode אני בודק קודם ב-DiskPart את מאפייני ה-GPT של מחיצת ה-Windows, ואם צריך מנקה אותם במחיצה המאומתת הזו (ראו <a href="/he/guide/#reference">שלב 3 במדריך</a>). אחר כך אני מריץ Sysprep עם OOBE, ‏Generalize ו-Quit, מחכה שיסתיים, מכבה ידנית, משאיר מופעל רק את ה-Capture Image שהכנתי מראש, ואתחול ה-PXE הבא מכניס את המחשב ישר לאשף הלכידה.</li>
 </ol>
 <p>באשף הלכידה:</p>
 <ol>
@@ -86,7 +86,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         </section>
         <section id="volume">
           <h2>כונן ה-Windows לא מופיע</h2>
-<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים כחלופה בשלבים שלמטה בסביבת הלכידה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
+<p>אם האשף עדיין לא מציג את כונן ה-Windows, משתמשים כחלופה בשלבים שלמטה, ב-Audit Mode לפני Sysprep, או בסביבת הלכידה אם יש בה שורת פקודה. קודם בודקים איזו משתי הבעיות יש לכם:</p>
 <div class="tbl"><table>
 <thead><tr><th>מה diskpart מציג</th><th>סיבה סבירה</th><th>מה לעשות</th></tr></thead>
 <tbody>
@@ -94,8 +94,9 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
 <tr><td>הדיסק ומחיצת ה-Windows קיימים, אבל למחיצה אין אות כונן שאפשר להשתמש בה</td><td>המחיצה קיימת, אבל סביבת הלכידה לא טוענת אותה עם אות.</td><td>קודם בודקים אותה (למטה). משנים רק את המחיצה שזיהיתם כמחיצת Windows.</td></tr>
 </tbody></table></div>
 <h3>בודקים לפני שמשנים משהו</h3>
-<p>פותחים שורת פקודה בסביבת הלכידה (<bdi dir="ltr"><kbd>Shift</kbd>+<kbd>F10</kbd></bdi>) ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
-<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+<p>הרבה Images שמבוססים על WinPE פותחים שורת פקודה עם <bdi dir="ltr"><kbd>Shift</kbd>+<kbd>F10</kbd></bdi>. לא בדקתי את זה ב-Capture Image שלי, וזה לא חלק מהתהליך שלי. אם אין בסביבה שלכם שורת פקודה, עושים את הבדיקה הזו ב-Audit Mode לפני Sysprep.</p>
+<p>פותחים שורת פקודה ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in a command prompt in the capture environment, if yours offers one</figcaption><pre dir="ltr"><code>diskpart
 list disk
 select disk 0            &lt;- the disk you identified; 0 is only an example
 list partition
@@ -113,13 +114,14 @@ list volume</code></pre></figure>
 </tbody></table></div>
 <p>מוודאים שזו מחיצת ה-Windows לפי הגודל והסוג, ולפי <code>list volume</code> (מערכת קבצים NTFS). אחר כך קוראים את המאפיינים שלה ב-<code>detail partition</code>: ‏<i dir="ltr">Hidden</i>, ‏<i dir="ltr">Required</i>, ‏<i dir="ltr">No default drive letter</i>.</p>
 <h3>הפתרון שאני משתמש בו</h3>
-<div class="callout lab"><b>מהמעבדה שלי</b><p>כשאבחנתי את זה במחיצת ה-Windows שזיהיתי, אני מנקה את מאפייני ה-GPT שלה, נותן לה אות כונן, ובאשף לוחץ <b>Back</b> ואז <b>Next</b> כדי שיסרוק את הכוננים מחדש. במחשב אחד זה היה דיסק 0, מחיצה 3. זו דוגמה, לא מספר להעתיק.</p></div>
+<div class="callout lab"><b>מהמעבדה שלי</b><p>אני עושה את השינוי הזה ב-Audit Mode, לפני Sysprep (<a href="/he/guide/#reference">שלב 3 במדריך</a>): במחיצת ה-Windows שזיהיתי אני מנקה את מאפייני ה-GPT שלה. במחשב אחד זה היה דיסק 0, מחיצה 3. זו דוגמה, לא מספר להעתיק.</p></div>
 <figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
 select partition 3       &lt;- same example partition: check it again before changing it
 gpt attributes=0x0000000000000000
 assign letter=W
 detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
 exit</code></pre></figure>
+<p>אם עושים את השינוי בסביבת הלכידה, נותנים למחיצה גם אות כונן, ואז לוחצים באשף <b>Back</b> ואחר כך <b>Next</b> כדי שיסרוק את הכוננים מחדש.</p>
 <div class="callout warn"><b>כדאי לבדוק</b>
 <ul>
 <li>אף פעם לא מעתיקים מספר מחיצה ממדריך. בוחרים את הדיסק והמחיצה שזיהיתם <b>במחשב הזה</b>, ובודקים שוב את <code>detail partition</code> לפני שמשנים.</li>

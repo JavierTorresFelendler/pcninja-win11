@@ -95,9 +95,12 @@ echo   exit code %ERRORLEVEL%>>"%LOG%"'''),
 
 "sysprep": ("Command Prompt (admin), in Audit Mode", r'''%WINDIR%\System32\Sysprep\sysprep.exe /generalize /oobe /quit
 rem Wait for Sysprep to finish. If it fails, read:
-rem %WINDIR%\System32\Sysprep\Panther\setuperr.log'''),
+rem %WINDIR%\System32\Sysprep\Panther\setuperr.log
+rem When it has finished, shut down by hand:
+shutdown /s /t 0
+rem Then PXE-boot into the Capture Wizard, not from the disk'''),
 
-"dp_ready": ("Command Prompt (admin), after Sysprep /quit, Windows still running", r'''diskpart
+"dp_ready": ("Command Prompt (admin), in Audit Mode, before Sysprep", r'''diskpart
 list disk
 select disk 0            <- the disk you identified; 0 is only an example
 list partition
@@ -105,9 +108,7 @@ select partition 3       <- the Windows partition you identified; 3 is only an e
 detail partition         <- check Type, size, the C: volume and the GPT attributes
 gpt attributes=0x0000000000000000   <- only if needed, only on this verified partition
 detail partition
-exit
-
-shutdown /s /t 0         <- then PXE-boot into the Capture Wizard, not from the disk'''),
+exit'''),
 
 "assemble": ("PowerShell (admin)", r'''# Index 1 (Full): the WDS capture becomes the combined master as it is
 Copy-Item "$Work\capture-full.wim" "$Work\3in1.wim"
@@ -234,7 +235,7 @@ Get-Item $Out | Select-Object Name, Length'''),
   </component>
 </settings>'''),
 
-"dp_inspect": ("diskpart, in the capture environment", r'''diskpart
+"dp_inspect": ("diskpart, in a command prompt in the capture environment, if yours offers one", r'''diskpart
 list disk
 select disk 0            <- the disk you identified; 0 is only an example
 list partition

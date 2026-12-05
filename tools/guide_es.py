@@ -70,15 +70,15 @@ GUIDE = dict(
 <li><b>Instala la AIO en el equipo de referencia por PXE.</b> En WDS habilito solo la imagen de arranque de despliegue. El arranque desatendido de WDS llega hasta la selección de disco y partición, donde elijo el destino. Después la instalación continúa hasta OOBE.</li>
 <li><b>En OOBE pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows se reinicia en modo auditoría (Audit Mode), con la sesión del Administrador integrado y la herramienta de preparación del sistema abierta.</li>
 <li><b>Revísala antes de Sysprep.</b> En modo auditoría verifico la instalación preparada: los programas de SetupComplete.cmd están instalados y se abren, y el registro (<code>%WINDIR%\\Logs\\SetupComplete.log</code> en el ejemplo) muestra sus códigos de salida. También borro cachés y compruebo si quedan cuentas o perfiles de la instalación. Si la cuenta de instalación <code>defaultuser0</code> sigue ahí, quito esa cuenta y los archivos de su perfil antes de Sysprep y de la captura. Conserva la plantilla del perfil predeterminado de Windows, <code>C:\\Users\\Default</code>, y todas las cuentas integradas.</li>
-<li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente.</li>
-</ol>
-[[code:sysprep]]
-<ol start="5">
-<li><b>Revisa la partición de Windows con el equipo todavía encendido.</b> En DiskPart, identifica la partición de Windows y examina sus atributos GPT. Cuando hace falta, borro los atributos de esa partición verificada, para que el asistente de captura vea el volumen. Los números de disco y de partición dependen del equipo, y el texto después de las flechas es una nota: no lo escribas. No toques las particiones EFI, MSR y de recuperación.</li>
+<li><b>Revisa la partición de Windows, todavía en modo auditoría y antes de Sysprep.</b> En DiskPart, identifica la partición de Windows y examina sus atributos GPT. Cuando hace falta, borro los atributos de esa partición verificada, para que el asistente de captura vea el volumen. Los números de disco y de partición dependen del equipo, y el texto después de las flechas es una nota: no lo escribas. No toques las particiones EFI, MSR y de recuperación.</li>
 </ol>
 [[code:dp_ready]]
+<ol start="5">
+<li><b>Ejecuta Sysprep con OOBE, Generalize y Quit.</b> En la herramienta de preparación del sistema elige <i>Enter System Out-of-Box Experience (OOBE)</i>, marca <i>Generalize</i> y en <i>Shutdown Options</i> elige <i>Quit</i>. El comando de abajo hace lo mismo. Espera a que Sysprep termine correctamente y después apaga a mano.</li>
+</ol>
+[[code:sysprep]]
 <ol start="6">
-<li><b>Apaga a mano y captura por PXE.</b> Dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
+<li><b>Captura por PXE.</b> Con el equipo apagado, dejo habilitada solo mi imagen de captura de WDS ya preparada y arranco por PXE directamente en el asistente de captura. El Windows generalizado no debe iniciarse desde el disco local entre medias: un inicio normal ejecuta la fase specialize y OOBE, y la imagen deja de estar generalizada. La página siguiente explica la captura.</li>
 </ol>
 <div class="callout lab"><b>[[ui:lab]]</b><p>En mis builds, cuando reviso en modo auditoría, los scripts de instalación ya no están en <code>%WINDIR%\\Setup\\Scripts</code>, sin ningún paso manual para quitarlos.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b><p>La <a href="https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/add-a-custom-script-to-windows-setup?view=windows-11">documentación de Microsoft sobre SetupComplete</a> explica cómo se ejecuta el script y dónde lo registra Setup. No promete que se borren un script personalizado ni los instaladores que están a su lado. Antes de capturar, mira <code>%WINDIR%\\Setup\\Scripts</code> en tu propio equipo de referencia: lo que quede ahí entra en la imagen Preinstalada, y Windows Setup ejecuta el SetupComplete.cmd que encuentre al final de la siguiente instalación.</p></div>
@@ -186,7 +186,7 @@ WDS = dict(
 <p>El equipo de referencia pasa por dos arranques PXE. Para cada uno habilito solo una imagen de arranque en WDS:</p>
 <ol>
 <li><b>Despliegue.</b> Solo está habilitada la imagen de arranque de despliegue. El arranque desatendido de WDS llega a la selección de disco y partición, donde elijo el destino. La instalación continúa hasta OOBE, donde entro en modo auditoría con <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</li>
-<li><b>Captura.</b> En modo auditoría ejecuto Sysprep con OOBE, Generalize y Quit, y espero a que termine. Con el equipo todavía encendido, reviso en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="[[guide]]#reference">el paso 3 de la guía</a>). Después lo apago a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
+<li><b>Captura.</b> En modo auditoría reviso primero en DiskPart los atributos GPT de la partición de Windows y, si hace falta, los borro en esa partición verificada (ver <a href="[[guide]]#reference">el paso 3 de la guía</a>). Después ejecuto Sysprep con OOBE, Generalize y Quit, espero a que termine, apago el equipo a mano, dejo habilitada solo mi imagen de captura de WDS ya preparada, y el siguiente arranque PXE lleva el equipo directamente al asistente de captura.</li>
 </ol>
 <p>En el asistente de captura:</p>
 <ol>
@@ -203,7 +203,7 @@ WDS = dict(
 <p>El WIM queda guardado en la carpeta compartida del equipo anfitrión, y puedes importarlo a WDS más tarde si quieres. También es la captura completa que será el índice 1 (Completa) en <a href="[[guide]]#assemble">el paso 5 de la guía</a>, donde el ejemplo la llama <code>capture-full.wim</code>.</p>
 '''),
 ("volume", "No aparece el volumen de Windows", '''
-<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo en el entorno de captura. Averigua primero cuál de estos dos problemas tienes:</p>
+<p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo, en modo auditoría antes de Sysprep o en el entorno de captura si el tuyo ofrece un símbolo del sistema. Averigua primero cuál de estos dos problemas tienes:</p>
 <div class="tbl"><table>
 <thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
 <tbody>
@@ -211,7 +211,8 @@ WDS = dict(
 <tr><td>El disco y la partición de Windows están, pero la partición no tiene una letra de unidad utilizable</td><td>La partición existe, pero el entorno de captura no la monta con letra.</td><td>Examínala primero (abajo). Cambia solo la partición que identificaste como Windows.</td></tr>
 </tbody></table></div>
 <h3>Examina antes de cambiar nada</h3>
-<p>Abre un símbolo del sistema en el entorno de captura (<kbd>Shift</kbd>+<kbd>F10</kbd>) y mira el disco, el tipo de partición y sus atributos. El texto después de las flechas es una nota: no lo escribas.</p>
+<p>Muchas imágenes basadas en WinPE abren un símbolo del sistema con <kbd>Shift</kbd>+<kbd>F10</kbd>. No lo he comprobado en mi imagen de captura y no forma parte de mi procedimiento. Si la tuya no tiene símbolo del sistema, haz esta revisión en modo auditoría antes de Sysprep.</p>
+<p>Abre un símbolo del sistema y mira el disco, el tipo de partición y sus atributos. El texto después de las flechas es una nota: no lo escribas.</p>
 [[code:dp_inspect]]
 <p>En un disco GPT, el <b>Type</b> de la partición indica qué es cada una:</p>
 <div class="tbl"><table>
@@ -224,8 +225,9 @@ WDS = dict(
 </tbody></table></div>
 <p>Confirma que es la partición de Windows por su tamaño y su tipo, y con <code>list volume</code> (sistema de archivos NTFS). Después lee sus atributos en <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
 <h3>La solución que uso</h3>
-<div class="callout lab"><b>[[ui:lab]]</b><p>Cuando lo he diagnosticado en la partición de Windows identificada, borro sus atributos GPT, le asigno una letra de unidad y en el asistente pulso <b>Atrás</b> y luego <b>Siguiente</b> para que vuelva a buscar los volúmenes. En un equipo fue el disco 0, partición 3. Es un ejemplo, no un número para copiar.</p></div>
+<div class="callout lab"><b>[[ui:lab]]</b><p>Hago este cambio en modo auditoría, antes de Sysprep (<a href="[[guide]]#reference">el paso 3 de la guía</a>): en la partición de Windows identificada borro sus atributos GPT. En un equipo fue el disco 0, partición 3. Es un ejemplo, no un número para copiar.</p></div>
 [[code:dp_fix]]
+<p>Si haces el cambio en el entorno de captura, asigna además una letra de unidad a la partición y pulsa <b>Atrás</b> y luego <b>Siguiente</b> en el asistente para que vuelva a buscar los volúmenes.</p>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
 <li>Nunca copies un número de partición de una guía. Selecciona el disco y la partición que identificaste en <b>este</b> equipo, y vuelve a revisar <code>detail partition</code> antes de cambiarla.</li>
