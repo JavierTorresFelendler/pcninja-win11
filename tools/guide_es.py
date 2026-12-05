@@ -49,7 +49,7 @@ GUIDE = dict(
 <div class="callout lab"><b>[[ui:lab]]</b><p>En mi AIO, Office y Chrome se descargan durante la instalación, por eso la ISO All-in-one necesita internet. 7-Zip se instala desde el archivo local. Completa y Básica tienen los <b>mismos programas</b>: Office, 7-Zip y Chrome. Vanilla es Pro sin ellos.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
-<li><b>Parámetros.</b> <code>/S</code> para el instalador de 7-Zip y <code>setup.exe /configure archivo.xml</code> para la Office Deployment Tool están documentados por sus fabricantes. <code>/silent /install</code> para el descargador ChromeSetup se usa mucho, pero no es el método empresarial documentado por Google (ese es el MSI). Prueba cada parámetro con la versión exacta del instalador que incluyes.</li>
+<li><b>Parámetros.</b> <code>/S</code> para el instalador de 7-Zip y <code>setup.exe /configure archivo.xml</code> para la Office Deployment Tool están documentados por sus fabricantes. Para el descargador ChromeSetup uso <code>/silent /install</code>. Se usa mucho, pero no es el método empresarial documentado por Google (ese es el MSI). Prueba cada parámetro con la versión exacta del instalador que incluyes.</li>
 <li><b>Contexto.</b> El script se ejecuta como <b>SYSTEM</b>, antes de que nadie inicie sesión. Usa instaladores que permitan instalar para todo el equipo, y recuerda que un paso con descarga necesita red en ese momento.</li>
 <li><b>Esperar.</b> <code>start /wait</code> espera al proceso que inicia. Si un instalador pasa el trabajo a un proceso hijo y termina, el siguiente puede empezar antes de tiempo. Revisa el registro.</li>
 <li><b>Sin errores ni reinicios.</b> Setup no revisa los códigos de salida del script, y Microsoft advierte que no se debe reiniciar el equipo desde SetupComplete.cmd.</li>
@@ -81,7 +81,7 @@ GUIDE = dict(
 ("capture", "4. Capturar con WDS", '''
 <span class="step">Paso 4</span>
 <p>WDS captura el volumen de Windows generalizado del equipo de referencia en un WIM. Ese WIM es la opción <b>Completa</b> de la ISO Preinstalada. Escribe un nombre de imagen claro en el asistente de captura, por ejemplo <code>Windows 11 Pro Full</code>: es el nombre que verán los usuarios en la instalación.</p>
-<p>Si el asistente no muestra el volumen de Windows, la solución depende de la causa, y un comando de disco equivocado puede dañar las particiones que el equipo necesita para arrancar. Tiene su propia página: <a href="[[wds]]">Captura con WDS y solución de problemas</a>.</p>
+<p>La captura es un WIM de volumen: guarda los archivos del volumen de Windows que eliges, no la tabla de particiones del disco. Si el asistente no muestra el volumen de Windows, la solución depende de la causa, y un comando de disco equivocado puede dañar las particiones que el equipo necesita para arrancar. Tiene su propia página: <a href="[[wds]]">Captura con WDS y solución de problemas</a>, que incluye <a href="[[wds]]#layout">el esquema de particiones del disco de referencia</a>.</p>
 '''),
 ("assemble", "5. Montar el WIM de tres índices", '''
 <span class="step">Paso 5</span>
@@ -112,14 +112,15 @@ GUIDE = dict(
 [[code:oscdimg]]
 <ul>
 <li><code>-m</code> ignora el límite de tamaño de la imagen, <code>-o</code> guarda una sola vez los archivos duplicados, <code>-u2</code> escribe solo el sistema de archivos UDF y <code>-udfver102</code> usa UDF 1.02.</li>
-<li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque. Oscdimg no admite espacios dentro de <code>-bootdata</code>; por eso el ejemplo se detiene si las rutas de los archivos de arranque tienen alguno.</li>
-<li>El ADK instala sus propias copias de <code>etfsboot.com</code> y <code>efisys.bin</code> junto a oscdimg.exe. El ejemplo usa las copias del medio original.</li>
+<li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque.</li>
+<li>Igual que mi propio comando, el ejemplo toma los dos archivos de arranque de la carpeta <code>amd64\\Oscdimg</code> del ADK, junto a oscdimg.exe.</li>
+<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>No he ejecutado esta forma en PowerShell.</b> Si Oscdimg la rechaza, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
 <li><code>efisys.bin</code> pide "pulsar cualquier tecla" antes de arrancar desde el DVD o la ISO. <code>efisys_noprompt.bin</code> no lo pide.</li>
 </ul>
 <div class="callout lab"><b>[[ui:lab]]</b><p>Cuando un usuario arranca el medio terminado, elige la imagen (Completa, Básica o Vanilla) y el disco de destino. Después la instalación sigue sola hasta el escritorio.</p></div>
 '''),
 ("answer", "El archivo de respuesta, fase por fase", '''
-<p>Windows Setup lee automáticamente el <code>Autounattend.xml</code> que está en la raíz del medio. Cada ajuste pertenece a una <b>fase de configuración</b> (configuration pass), y cada uno es una decisión aparte. Son extractos depurados, no mi archivo. Crea el tuyo con Windows System Image Manager y añade el espacio de nombres <code>xmlns:wcm</code> al elemento raíz <code>&lt;unattend&gt;</code>.</p>
+<p>Windows Setup lee automáticamente el <code>Autounattend.xml</code> que está en la raíz del medio. Cada ajuste pertenece a una <b>fase de configuración</b> (configuration pass), y cada uno es una decisión aparte. Son extractos depurados, no mi archivo, pero usan los mismos mecanismos que mi archivo: LabConfig para las tres comprobaciones de Setup, BypassNRO en specialize y PreventDeviceEncryption en <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. Crea el tuyo con Windows System Image Manager y añade el espacio de nombres <code>xmlns:wcm</code> al elemento raíz <code>&lt;unattend&gt;</code>.</p>
 <h3>windowsPE: la propia instalación</h3>
 [[code:xml_pe]]
 <ul>
@@ -216,19 +217,31 @@ WDS = dict(
 <li>En un disco MBR (un equipo de referencia con Legacy BIOS) no hay atributos GPT. Revisa <code>list volume</code> y solo asigna una letra.</li>
 </ul></div>
 '''),
+("layout", "Esquema de particiones del disco de referencia", '''
+<p>Mi laboratorio mezcla equipos e imágenes de arranque de varias generaciones de Windows, y a veces un disco de referencia tiene un esquema que no esperaba. Separa dos cosas:</p>
+<ul>
+<li><b>Lo que guarda la captura.</b> El asistente escribe un WIM de volumen: los archivos del único volumen de Windows que eliges. No guarda la tabla de particiones del disco.</li>
+<li><b>Lo que pertenece al disco de referencia.</b> Los números de partición, el orden de las particiones y los atributos GPT son propiedades de ese disco. No están dentro del WIM.</li>
+</ul>
+<p>Aun así, el esquema importa en dos momentos: al identificar el volumen correcto durante la captura (ver arriba) y al preparar el disco de destino para que arranque. En el destino, Windows Setup crea particiones nuevas (o las crea tu propio script, con BCDBoot, si aplicas el WIM de otra forma), así que la numeración del disco de referencia no se traslada.</p>
+<div class="callout warn"><b>[[ui:warn]]</b><p>No tengo ningún caso observado que relacione un esquema o un atributo concreto con una imagen de arranque concreta, así que esta guía no lo afirma. Identifica la partición de Windows en cada equipo por su tipo, su tamaño y su sistema de archivos.</p></div>
+'''),
 ("status", "WDS hoy: qué admite Microsoft", '''
 <p>WDS es antiguo y Microsoft lo está retirando paso a paso. Lo que dice hoy la <a href="https://learn.microsoft.com/es-es/windows/deployment/wds-boot-support">página de Microsoft sobre WDS y boot.wim</a>:</p>
 <ul>
 <li><b>En desuso.</b> WDS queda en desuso a partir de la versión de Windows Server posterior a Windows Server 2025. Incluye el rol, sus herramientas y su arranque PXE.</li>
-<li><b>La instalación de Windows 11 mediante WDS está bloqueada.</b> Usar el <code>boot.wim</code> del medio de instalación para ejecutar Windows Setup en modo WDS no está admitido para Windows 11, así que no se puede hacer un despliegue completo de Windows 11 solo con WDS.</li>
+<li><b>La instalación de Windows 11 en modo WDS está bloqueada.</b> Esta parte de la tabla de soporte de Microsoft trata de un solo flujo: arrancar el <code>boot.wim</code> del medio de instalación y ejecutar Windows Setup en modo WDS. Eso no está admitido para Windows 11, así que no se puede hacer un despliegue completo de Windows 11 solo con WDS.</li>
 <li><b>El arranque PXE de imágenes de arranque personalizadas sigue funcionando.</b> Microsoft dice que el cambio no afecta al arranque PXE con imágenes de arranque personalizadas.</li>
 <li><b>Despliegue sin intervención.</b> Desde la versión de abril de 2026, WDS ya no admite por defecto el despliegue sin intervención (hands-free). Microsoft enlaza su guía de refuerzo desde la misma página.</li>
 </ul>
-<p>La página de Microsoft no dice si las imágenes de captura están incluidas. Considero que el estado de soporte de este flujo de captura es <b>desconocido</b>. Las versiones de mi laboratorio también figuran aquí como desconocidas hasta que las confirme:</p>
+<p>La tabla no trata las imágenes de captura, así que no la uso para valorar el paso de captura.</p>
+<h3>Imágenes de arranque en mi laboratorio</h3>
 <div class="tbl"><table>
 <tbody>
-<tr><td>Versión del servidor WDS</td><td>Desconocida</td></tr>
-<tr><td>Versión de la imagen de arranque de la que se creó la imagen de captura</td><td>Desconocida</td></tr>
+<tr><td>Imágenes de arranque que uso habitualmente</td><td>De Windows Server 2022, de versiones anteriores de Windows 11 o de Windows 10</td></tr>
+<tr><td>Sistema operativo del servidor WDS</td><td>Pendiente de confirmar</td></tr>
+<tr><td>Builds exactas de esas imágenes de arranque</td><td>Pendiente de confirmar</td></tr>
+<tr><td>Qué imagen de arranque uso para desplegar y cuál para capturar</td><td>Pendiente de confirmar</td></tr>
 </tbody></table></div>
 <div class="nextprev"><a class="btn btn-line" href="[[guide]]">[[ui:to_guide]]</a><a class="btn btn-line" href="[[home]]">[[ui:to_home]]</a></div>
 '''),

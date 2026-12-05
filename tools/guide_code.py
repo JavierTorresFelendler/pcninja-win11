@@ -127,20 +127,23 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
   "{0,-14} {1,16:N0} bytes  {2}" -f $_.Name, $_.Length, $(if ($_.Length -lt 4GB) { "OK" } else { "TOO BIG" })
 }'''),
 
-"oscdimg": ("PowerShell (admin)", r'''Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+"oscdimg": ("PowerShell (admin) - untested sample", r'''Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
-# Default ADK location. "Program Files (x86)" has spaces: keep it in a variable and call it with &
-$Oscdimg = Join-Path ${env:ProgramFiles(x86)} `
-  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe"
-$Etfs = "$Media\boot\etfsboot.com"                # El Torito entry 1: BIOS
-$Efi  = "$Media\efi\microsoft\boot\efisys.bin"    # El Torito entry 2: UEFI
-$Out  = "$Build\Win11-Pro-3in1.iso"
+# oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
+# The default ADK path contains spaces ("Program Files (x86)").
+$Adk     = Join-Path ${env:ProgramFiles(x86)} `
+  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg"
+$Oscdimg = Join-Path $Adk "oscdimg.exe"
+$Etfs    = Join-Path $Adk "etfsboot.com"          # El Torito entry 1: BIOS
+$Efi     = Join-Path $Adk "efisys.bin"            # El Torito entry 2: UEFI
+$Out     = "$Build\Win11-Pro-3in1.iso"
+foreach ($f in $Oscdimg, $Etfs, $Efi) { if (-not (Test-Path $f)) { throw "Missing: $f" } }
 
-if (-not (Test-Path $Oscdimg)) { throw "oscdimg.exe not found: install the ADK Deployment Tools" }
-if ("$Etfs$Efi" -match '\s') { throw "-bootdata does not accept spaces: use a $Build path without spaces" }
-
-& $Oscdimg -m -o -u2 -udfver102 "-bootdata:2#p0,e,b$Etfs#pEF,e,b$Efi" $Media $Out
-if ($LASTEXITCODE -ne 0) { throw "Oscdimg failed with exit code $LASTEXITCODE" }
+# Build the same command line you would type in cmd, quotes included, and pass it as ONE
+# string: Start-Process hands a single string to the program unchanged.
+$cmdLine = "-m -o -u2 -udfver102 -bootdata:2#p0,e,b`"$Etfs`"#pEF,e,b`"$Efi`" `"$Media`" `"$Out`""
+$p = Start-Process -FilePath $Oscdimg -ArgumentList $cmdLine -NoNewWindow -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Oscdimg failed with exit code $($p.ExitCode)" }
 Get-Item $Out | Select-Object Name, Length'''),
 
 "xml_pe": ("Autounattend.xml - windowsPE (excerpt)", r'''<settings pass="windowsPE">

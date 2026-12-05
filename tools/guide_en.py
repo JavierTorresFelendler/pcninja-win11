@@ -50,7 +50,7 @@ GUIDE = dict(
 <div class="callout lab"><b>[[ui:lab]]</b><p>In my AIO, Office and Chrome download during deployment, so the All-in-one ISO needs internet during setup. 7-Zip installs from the local file. Full and Basic have the <b>same apps</b>: Office, 7-Zip and Chrome. Vanilla is Pro without them.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
-<li><b>Switches.</b> <code>/S</code> for the 7-Zip installer and <code>setup.exe /configure file.xml</code> for the Office Deployment Tool are documented by their makers. <code>/silent /install</code> for the ChromeSetup download stub is widely used but is not Google's documented enterprise method (that is the MSI). Test every switch for the exact installer version you ship.</li>
+<li><b>Switches.</b> <code>/S</code> for the 7-Zip installer and <code>setup.exe /configure file.xml</code> for the Office Deployment Tool are documented by their makers. For the ChromeSetup download stub I use <code>/silent /install</code>. It is widely used, but it is not Google's documented enterprise method (that is the MSI). Test every switch with the exact installer version you ship.</li>
 <li><b>Context.</b> The script runs as <b>SYSTEM</b>, before anyone signs in. Use installers that support a machine-wide install, and remember that a download step needs a working network at that moment.</li>
 <li><b>Waiting.</b> <code>start /wait</code> waits for the process it starts. If an installer hands the work to a child process and exits, the next one can start early. Check the log.</li>
 <li><b>No errors, no reboots.</b> Setup does not check the script's exit codes, and Microsoft warns not to restart the machine from SetupComplete.cmd.</li>
@@ -82,7 +82,7 @@ GUIDE = dict(
 ("capture", "4. Capture with WDS", '''
 <span class="step">Step 4</span>
 <p>WDS captures the generalized Windows volume of the reference machine into a WIM. That WIM is the <b>Full</b> option of the Preinstalled ISO. Type a clear image name in the capture wizard, for example <code>Windows 11 Pro Full</code>: it is the name users see in setup.</p>
-<p>If the wizard does not list the Windows volume, the fix depends on the cause, and a wrong disk command can damage the partitions you need to boot. It has its own page: <a href="[[wds]]">WDS capture and troubleshooting</a>.</p>
+<p>The capture is a volume WIM: it holds the files of the Windows volume you select, not the disk's partition table. If the wizard does not list the Windows volume, the fix depends on the cause, and a wrong disk command can damage the partitions you need to boot. It has its own page: <a href="[[wds]]">WDS capture and troubleshooting</a>, including <a href="[[wds]]#layout">partition layout on the reference disk</a>.</p>
 '''),
 ("assemble", "5. Assemble the three-index WIM", '''
 <span class="step">Step 5</span>
@@ -113,14 +113,15 @@ GUIDE = dict(
 [[code:oscdimg]]
 <ul>
 <li><code>-m</code> ignores the size limit for the image, <code>-o</code> stores duplicate files once, <code>-u2</code> writes a UDF-only file system, <code>-udfver102</code> uses UDF 1.02.</li>
-<li><code>-bootdata:2</code> means two entries. <code>p0</code> is BIOS, <code>pEF</code> is UEFI, <code>e</code> turns off floppy emulation and <code>b</code> is the boot file. Oscdimg does not allow spaces inside <code>-bootdata</code>, which is why the sample stops if the boot file paths contain one.</li>
-<li>The ADK installs its own copies of <code>etfsboot.com</code> and <code>efisys.bin</code> next to oscdimg.exe. The sample uses the copies from the media you started with.</li>
+<li><code>-bootdata:2</code> means two entries. <code>p0</code> is BIOS, <code>pEF</code> is UEFI, <code>e</code> turns off floppy emulation and <code>b</code> is the boot file.</li>
+<li>Like my own command, the sample takes both boot files from the ADK's <code>amd64\\Oscdimg</code> folder, next to oscdimg.exe.</li>
+<li><b>Spaces.</b> The default ADK path contains spaces, and Microsoft's Oscdimg page says not to use spaces in the boot options. The sample puts quotes around each path, the way you would type it in cmd, and passes the whole line to oscdimg.exe unchanged. <b>I have not run this PowerShell form.</b> If Oscdimg rejects it, copy the two boot files to a folder without spaces and point <code>$Etfs</code> and <code>$Efi</code> there.</li>
 <li><code>efisys.bin</code> asks to "press any key" before booting from the DVD or ISO. <code>efisys_noprompt.bin</code> does not.</li>
 </ul>
 <div class="callout lab"><b>[[ui:lab]]</b><p>When a user boots the finished media, they pick the image (Full, Basic or Vanilla) and the destination disk. After that the installation runs unattended to the desktop.</p></div>
 '''),
 ("answer", "The answer file, pass by pass", '''
-<p><code>Autounattend.xml</code> at the root of the media is read by Windows Setup automatically. Each setting belongs to a <b>configuration pass</b>, and each one is a separate choice. These are sanitized excerpts, not my file. Make your own in Windows System Image Manager and add the <code>xmlns:wcm</code> namespace to the root <code>&lt;unattend&gt;</code> element.</p>
+<p><code>Autounattend.xml</code> at the root of the media is read by Windows Setup automatically. Each setting belongs to a <b>configuration pass</b>, and each one is a separate choice. These are sanitized excerpts, not my file, but they use the same mechanisms as my file: LabConfig for the three Setup checks, BypassNRO in specialize, and PreventDeviceEncryption in <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. Make your own in Windows System Image Manager and add the <code>xmlns:wcm</code> namespace to the root <code>&lt;unattend&gt;</code> element.</p>
 <h3>windowsPE: Setup itself</h3>
 [[code:xml_pe]]
 <ul>
@@ -217,19 +218,31 @@ WDS = dict(
 <li>On an MBR disk (a Legacy BIOS reference machine) there are no GPT attributes. Check <code>list volume</code> and only assign a letter.</li>
 </ul></div>
 '''),
+("layout", "Partition layout on the reference disk", '''
+<p>My lab mixes machines and boot images from several Windows generations, and sometimes a reference disk has a layout I did not expect. Keep two things apart:</p>
+<ul>
+<li><b>What the capture keeps.</b> The wizard writes a volume WIM: the files of the one Windows volume you select. It does not store the disk's partition table.</li>
+<li><b>What belongs to the reference disk.</b> Partition numbers, partition order and GPT attributes are properties of that disk. They are not inside the WIM.</li>
+</ul>
+<p>The layout still matters in two places: when you identify the right volume during capture (see above), and when the target disk is prepared to boot. On the target, Windows Setup creates new partitions (or your own script does, with BCDBoot, if you apply the WIM another way), so the reference disk's numbering does not carry over.</p>
+<div class="callout warn"><b>[[ui:warn]]</b><p>I have no observed example that ties a particular layout or attribute to a particular boot image, so this guide does not claim one. Identify the Windows partition on each machine by its type, size and file system.</p></div>
+'''),
 ("status", "WDS today: what Microsoft supports", '''
 <p>WDS is old, and Microsoft is retiring it step by step. What Microsoft's <a href="https://learn.microsoft.com/windows/deployment/wds-boot-support">WDS boot support page</a> says today:</p>
 <ul>
 <li><b>Deprecated.</b> WDS is deprecated beginning with the Windows Server version after Windows Server 2025. That includes the role, its tools and its PXE boot.</li>
-<li><b>Windows 11 setup through WDS is blocked.</b> Using <code>boot.wim</code> from installation media to run Windows Setup in WDS mode is not supported for Windows 11, so an end-to-end Windows 11 deployment with WDS alone is not possible.</li>
+<li><b>Windows 11 setup in WDS mode is blocked.</b> This part of Microsoft's support matrix is about one workflow: booting <code>boot.wim</code> from installation media and running Windows Setup in WDS mode. That is not supported for Windows 11, so an end-to-end Windows 11 deployment with WDS alone is not possible.</li>
 <li><b>PXE boot of custom boot images still works.</b> Microsoft says the change does not affect PXE booting devices with custom boot images.</li>
 <li><b>Hands-free deployment.</b> Since the April 2026 release, WDS no longer supports hands-free deployment by default. Microsoft links its hardening guidance from the same page.</li>
 </ul>
-<p>Microsoft's page does not say whether capture images are covered. I treat the support status of this capture workflow as <b>unknown</b>. The versions in my lab are also listed here as unknown until I confirm them:</p>
+<p>The matrix does not cover capture images, so I do not use it to judge the capture step.</p>
+<h3>Boot images in my lab</h3>
 <div class="tbl"><table>
 <tbody>
-<tr><td>WDS server version</td><td>Unknown</td></tr>
-<tr><td>Version of the boot image the capture image was made from</td><td>Unknown</td></tr>
+<tr><td>Boot images I use regularly</td><td>From Windows Server 2022, earlier Windows 11 releases, or Windows 10</td></tr>
+<tr><td>WDS server operating system</td><td>Not confirmed yet</td></tr>
+<tr><td>Exact builds of those boot images</td><td>Not confirmed yet</td></tr>
+<tr><td>Which boot image I use to deploy and which to capture</td><td>Not confirmed yet</td></tr>
 </tbody></table></div>
 <div class="nextprev"><a class="btn btn-line" href="[[guide]]">[[ui:to_guide]]</a><a class="btn btn-line" href="[[home]]">[[ui:to_home]]</a></div>
 '''),

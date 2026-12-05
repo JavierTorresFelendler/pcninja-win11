@@ -49,7 +49,7 @@ GUIDE = dict(
 <div class="callout lab"><b>[[ui:lab]]</b><p>ב-AIO שלי, Office ו-Chrome יורדים בזמן ההתקנה, ולכן ה-ISO של All-in-one צריך אינטרנט בזמן ההתקנה. 7-Zip מותקן מהקובץ המקומי. במלאה ובבסיסית יש <b>אותן תוכנות</b>: Office, 7-Zip ו-Chrome. Vanilla הוא Pro בלעדיהן.</p></div>
 <div class="callout warn"><b>[[ui:warn]]</b>
 <ul>
-<li><b>מתגים.</b> <code>/S</code> למתקין של 7-Zip ו-<code>setup.exe /configure file.xml</code> ל-Office Deployment Tool מתועדים על ידי היצרנים. <code>/silent /install</code> למוריד ChromeSetup נפוץ מאוד, אבל זו לא השיטה הארגונית ש-Google מתעדת (שם מדובר ב-MSI). בדקו כל מתג מול הגרסה המדויקת של המתקין שאתם מכניסים.</li>
+<li><b>מתגים.</b> <code>/S</code> למתקין של 7-Zip ו-<code>setup.exe /configure file.xml</code> ל-Office Deployment Tool מתועדים על ידי היצרנים. למוריד ChromeSetup אני משתמש ב-<code>/silent /install</code>. זה נפוץ מאוד, אבל זו לא השיטה הארגונית ש-Google מתעדת (שם מדובר ב-MSI). בדקו כל מתג מול הגרסה המדויקת של המתקין שאתם מכניסים.</li>
 <li><b>הקשר הריצה.</b> הסקריפט רץ בתור <b dir="ltr">SYSTEM</b>, לפני שמישהו מתחבר. השתמשו במתקינים שתומכים בהתקנה לכל המחשב, וזכרו ששלב שמוריד קבצים צריך רשת באותו רגע.</li>
 <li><b>המתנה.</b> <code>start /wait</code> מחכה לתהליך שהוא הפעיל. אם מתקין מעביר את העבודה לתהליך בן ונסגר, ההתקנה הבאה עלולה להתחיל מוקדם מדי. בדקו את הלוג.</li>
 <li><b>בלי בדיקת שגיאות ובלי הפעלה מחדש.</b> Setup לא בודק את קודי היציאה של הסקריפט, ו-Microsoft מזהירה לא להפעיל מחדש את המחשב מתוך SetupComplete.cmd.</li>
@@ -81,7 +81,7 @@ GUIDE = dict(
 ("capture", "4. לכידה עם WDS", '''
 <span class="step">שלב 4</span>
 <p>‏WDS לוכד את כונן ה-Windows המוכלל של מחשב הייחוס לקובץ WIM. קובץ ה-WIM הזה הוא האפשרות <b>המלאה</b> ב-ISO המותקן מראש. באשף הלכידה כתבו שם ברור ל-Image, למשל <code>Windows 11 Pro Full</code>: זה השם שהמשתמשים יראו בהתקנה.</p>
-<p>אם האשף לא מציג את כונן ה-Windows, הפתרון תלוי בסיבה, ופקודת דיסק שגויה עלולה לפגוע במחיצות שהמחשב צריך כדי לעלות. יש לזה עמוד נפרד: <a href="[[wds]]">לכידה עם WDS ופתרון תקלות</a>.</p>
+<p>הלכידה היא WIM של כונן (Volume): הוא שומר את הקבצים של כונן ה-Windows שבחרתם, לא את טבלת המחיצות של הדיסק. אם האשף לא מציג את כונן ה-Windows, הפתרון תלוי בסיבה, ופקודת דיסק שגויה עלולה לפגוע במחיצות שהמחשב צריך כדי לעלות. יש לזה עמוד נפרד: <a href="[[wds]]">לכידה עם WDS ופתרון תקלות</a>, כולל <a href="[[wds]]#layout">מבנה המחיצות בדיסק הייחוס</a>.</p>
 '''),
 ("assemble", "5. להרכיב WIM עם שלושה אינדקסים", '''
 <span class="step">שלב 5</span>
@@ -112,14 +112,15 @@ GUIDE = dict(
 [[code:oscdimg]]
 <ul>
 <li><code>-m</code> מתעלם ממגבלת הגודל של ה-Image, <code>-o</code> שומר קבצים כפולים פעם אחת, <code>-u2</code> כותב מערכת קבצים UDF בלבד, ו-<code>-udfver102</code> משתמש ב-UDF 1.02.</li>
-<li><code>-bootdata:2</code> אומר שתי רשומות. <code>p0</code> הוא BIOS, ‏<code>pEF</code> הוא UEFI, ‏<code>e</code> מבטל אמולציית דיסקט ו-<code>b</code> הוא קובץ האתחול. ‏Oscdimg לא מקבל רווחים בתוך <code>-bootdata</code>, ולכן הדוגמה נעצרת אם יש רווח בנתיבי קובצי האתחול.</li>
-<li>‏ADK מתקין עותקים משלו של <code>etfsboot.com</code> ו-<code>efisys.bin</code> ליד oscdimg.exe. הדוגמה משתמשת בעותקים מהמדיה המקורית.</li>
+<li><code>-bootdata:2</code> אומר שתי רשומות. <code>p0</code> הוא BIOS, ‏<code>pEF</code> הוא UEFI, ‏<code>e</code> מבטל אמולציית דיסקט ו-<code>b</code> הוא קובץ האתחול.</li>
+<li>כמו בפקודה שלי, הדוגמה לוקחת את שני קובצי האתחול מהתיקייה <code>amd64\\Oscdimg</code> של ‏ADK, ליד oscdimg.exe.</li>
+<li><b>רווחים.</b> בנתיב ברירת המחדל של ADK יש רווחים, ובעמוד של Microsoft על Oscdimg כתוב לא להשתמש ברווחים באפשרויות האתחול. הדוגמה שמה מירכאות סביב כל נתיב, כמו שמקלידים ב-cmd, ומעבירה את כל השורה ל-oscdimg.exe בלי שינוי. <b>לא הרצתי את הצורה הזו ב-PowerShell.</b> אם Oscdimg לא מקבל אותה, העתיקו את שני קובצי האתחול לתיקייה בלי רווחים והפנו אליה את <code>$Etfs</code> ו-<code>$Efi</code>.</li>
 <li><code>efisys.bin</code> מבקש "press any key" לפני אתחול מה-DVD או מה-ISO. <code>efisys_noprompt.bin</code> לא מבקש.</li>
 </ul>
 <div class="callout lab"><b>[[ui:lab]]</b><p>כשמשתמש מאתחל מהמדיה המוכנה, הוא בוחר את ה-Image (מלאה, בסיסית או Vanilla) ואת דיסק היעד. מכאן ההתקנה ממשיכה לבד עד שולחן העבודה.</p></div>
 '''),
 ("answer", "קובץ התשובות, שלב אחר שלב", '''
-<p>‏Windows Setup קורא אוטומטית את <code>Autounattend.xml</code> שבשורש המדיה. כל הגדרה שייכת ל<b>שלב תצורה</b> (Configuration Pass), וכל אחת היא החלטה נפרדת. אלה קטעים מנוקים, לא הקובץ שלי. צרו קובץ משלכם ב-Windows System Image Manager, והוסיפו את מרחב השמות <code>xmlns:wcm</code> לאלמנט השורש <code>&lt;unattend&gt;</code>.</p>
+<p>‏Windows Setup קורא אוטומטית את <code>Autounattend.xml</code> שבשורש המדיה. כל הגדרה שייכת ל<b>שלב תצורה</b> (Configuration Pass), וכל אחת היא החלטה נפרדת. אלה קטעים מנוקים, לא הקובץ שלי, אבל הם משתמשים באותם מנגנונים כמו הקובץ שלי: ‏LabConfig לשלוש הבדיקות של Setup, ‏BypassNRO בשלב specialize, ו-PreventDeviceEncryption ברכיב <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. צרו קובץ משלכם ב-Windows System Image Manager, והוסיפו את מרחב השמות <code>xmlns:wcm</code> לאלמנט השורש <code>&lt;unattend&gt;</code>.</p>
 <h3>‏windowsPE: ההתקנה עצמה</h3>
 [[code:xml_pe]]
 <ul>
@@ -216,19 +217,31 @@ WDS = dict(
 <li>בדיסק MBR (מחשב ייחוס עם Legacy BIOS) אין מאפייני GPT. בודקים את <code>list volume</code> ורק נותנים אות.</li>
 </ul></div>
 '''),
+("layout", "מבנה המחיצות בדיסק הייחוס", '''
+<p>במעבדה שלי יש מחשבים ו-Boot Images מכמה דורות של Windows, ולפעמים בדיסק ייחוס יש מבנה שלא ציפיתי לו. חשוב להפריד בין שני דברים:</p>
+<ul>
+<li><b>מה הלכידה שומרת.</b> האשף כותב WIM של כונן: הקבצים של כונן ה-Windows האחד שבחרתם. הוא לא שומר את טבלת המחיצות של הדיסק.</li>
+<li><b>מה שייך לדיסק הייחוס.</b> מספרי המחיצות, סדר המחיצות ומאפייני ה-GPT הם תכונות של הדיסק הזה. הם לא נמצאים בתוך ה-WIM.</li>
+</ul>
+<p>ובכל זאת, המבנה חשוב בשני מקומות: כשמזהים את הכונן הנכון בזמן הלכידה (ראו למעלה), וכשמכינים את דיסק היעד לאתחול. ביעד, ‏Windows Setup יוצר מחיצות חדשות (או הסקריפט שלכם, עם BCDBoot, אם אתם פורסים את ה-WIM בדרך אחרת), ולכן המספור של דיסק הייחוס לא עובר איתו.</p>
+<div class="callout warn"><b>[[ui:warn]]</b><p>אין לי מקרה שראיתי בפועל שקושר מבנה מסוים או מאפיין מסוים ל-Boot Image מסוים, ולכן המדריך לא טוען דבר כזה. זהו את מחיצת ה-Windows בכל מחשב לפי הסוג, הגודל ומערכת הקבצים.</p></div>
+'''),
 ("status", "‏WDS היום: מה Microsoft תומכת", '''
 <p>‏WDS הוא כלי ותיק, ו-Microsoft מוציאה אותו משימוש בהדרגה. מה שכתוב היום ב<a href="https://learn.microsoft.com/windows/deployment/wds-boot-support">עמוד התמיכה של Microsoft על WDS</a>:</p>
 <ul>
 <li><b>יוצא משימוש (Deprecated).</b> ‏WDS יוצא משימוש החל מגרסת Windows Server שאחרי Windows Server 2025. זה כולל את התפקיד, את הכלים שלו ואת אתחול ה-PXE שלו.</li>
-<li><b>התקנת Windows 11 דרך WDS חסומה.</b> שימוש ב-<code>boot.wim</code> ממדיית ההתקנה כדי להריץ את Windows Setup במצב WDS לא נתמך ב-Windows 11, ולכן אי אפשר לבצע התקנה מלאה של Windows 11 עם WDS בלבד.</li>
+<li><b>התקנת Windows 11 במצב WDS חסומה.</b> החלק הזה בטבלת התמיכה של Microsoft עוסק בתהליך אחד: אתחול <code>boot.wim</code> ממדיית ההתקנה והרצת Windows Setup במצב WDS. זה לא נתמך ב-Windows 11, ולכן אי אפשר לבצע התקנה מלאה של Windows 11 עם WDS בלבד.</li>
 <li><b>אתחול PXE של Boot Images מותאמים עדיין עובד.</b> לפי Microsoft, השינוי לא משפיע על אתחול PXE עם Boot Images מותאמים.</li>
 <li><b>התקנה ללא מגע (Hands-free).</b> מאז הגרסה של אפריל 2026, ‏WDS כבר לא תומך כברירת מחדל בהתקנה ללא מגע. ‏Microsoft מקשרת מאותו עמוד להנחיות ההקשחה שלה.</li>
 </ul>
-<p>העמוד של Microsoft לא אומר אם Capture Images כלולים. אני מתייחס למצב התמיכה בתהליך הלכידה הזה כ<b>לא ידוע</b>. גם הגרסאות במעבדה שלי מופיעות כאן כלא ידועות עד שאאמת אותן:</p>
+<p>הטבלה לא עוסקת ב-Capture Images, ולכן אני לא משתמש בה כדי לשפוט את שלב הלכידה.</p>
+<h3>‏Boot Images במעבדה שלי</h3>
 <div class="tbl"><table>
 <tbody>
-<tr><td>גרסת שרת ה-WDS</td><td>לא ידוע</td></tr>
-<tr><td>הגרסה של ה-Boot Image שממנו נוצר ה-Capture Image</td><td>לא ידוע</td></tr>
+<tr><td>‏Boot Images שאני משתמש בהם באופן קבוע</td><td>מ-Windows Server 2022, מגרסאות קודמות של Windows 11 או מ-Windows 10</td></tr>
+<tr><td>מערכת ההפעלה של שרת ה-WDS</td><td>עדיין לא אומת</td></tr>
+<tr><td>ה-Builds המדויקים של ה-Boot Images האלה</td><td>עדיין לא אומת</td></tr>
+<tr><td>איזה Boot Image אני משתמש בו להתקנה ואיזה ללכידה</td><td>עדיין לא אומת</td></tr>
 </tbody></table></div>
 <div class="nextprev"><a class="btn btn-line" href="[[guide]]">[[ui:to_guide]]</a><a class="btn btn-line" href="[[home]]">[[ui:to_home]]</a></div>
 '''),

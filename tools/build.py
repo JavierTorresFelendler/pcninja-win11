@@ -376,7 +376,8 @@ def fill(text, code, ui):
 def write(path, html):
     dest = os.path.join(ROOT, path.strip("/"), "index.html")
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    open(dest, "w", encoding="utf-8", newline="\n").write(html)
+    with open(dest, "w", encoding="utf-8", newline="\n") as f:
+        f.write(html)
     print("wrote", os.path.relpath(dest, ROOT))
 
 

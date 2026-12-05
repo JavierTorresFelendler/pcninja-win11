@@ -179,7 +179,7 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <div class="callout lab"><b>De mi laboratorio</b><p>En mi AIO, Office y Chrome se descargan durante la instalación, por eso la ISO All-in-one necesita internet. 7-Zip se instala desde el archivo local. Completa y Básica tienen los <b>mismos programas</b>: Office, 7-Zip y Chrome. Vanilla es Pro sin ellos.</p></div>
 <div class="callout warn"><b>Comprueba esto</b>
 <ul>
-<li><b>Parámetros.</b> <code>/S</code> para el instalador de 7-Zip y <code>setup.exe /configure archivo.xml</code> para la Office Deployment Tool están documentados por sus fabricantes. <code>/silent /install</code> para el descargador ChromeSetup se usa mucho, pero no es el método empresarial documentado por Google (ese es el MSI). Prueba cada parámetro con la versión exacta del instalador que incluyes.</li>
+<li><b>Parámetros.</b> <code>/S</code> para el instalador de 7-Zip y <code>setup.exe /configure archivo.xml</code> para la Office Deployment Tool están documentados por sus fabricantes. Para el descargador ChromeSetup uso <code>/silent /install</code>. Se usa mucho, pero no es el método empresarial documentado por Google (ese es el MSI). Prueba cada parámetro con la versión exacta del instalador que incluyes.</li>
 <li><b>Contexto.</b> El script se ejecuta como <b>SYSTEM</b>, antes de que nadie inicie sesión. Usa instaladores que permitan instalar para todo el equipo, y recuerda que un paso con descarga necesita red en ese momento.</li>
 <li><b>Esperar.</b> <code>start /wait</code> espera al proceso que inicia. Si un instalador pasa el trabajo a un proceso hijo y termina, el siguiente puede empezar antes de tiempo. Revisa el registro.</li>
 <li><b>Sin errores ni reinicios.</b> Setup no revisa los códigos de salida del script, y Microsoft advierte que no se debe reiniciar el equipo desde SetupComplete.cmd.</li>
@@ -213,7 +213,7 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
           <h2>4. Capturar con WDS</h2>
 <span class="step">Paso 4</span>
 <p>WDS captura el volumen de Windows generalizado del equipo de referencia en un WIM. Ese WIM es la opción <b>Completa</b> de la ISO Preinstalada. Escribe un nombre de imagen claro en el asistente de captura, por ejemplo <code>Windows 11 Pro Full</code>: es el nombre que verán los usuarios en la instalación.</p>
-<p>Si el asistente no muestra el volumen de Windows, la solución depende de la causa, y un comando de disco equivocado puede dañar las particiones que el equipo necesita para arrancar. Tiene su propia página: <a href="/es/guide/wds/">Captura con WDS y solución de problemas</a>.</p>
+<p>La captura es un WIM de volumen: guarda los archivos del volumen de Windows que eliges, no la tabla de particiones del disco. Si el asistente no muestra el volumen de Windows, la solución depende de la causa, y un comando de disco equivocado puede dañar las particiones que el equipo necesita para arrancar. Tiene su propia página: <a href="/es/guide/wds/">Captura con WDS y solución de problemas</a>, que incluye <a href="/es/guide/wds/#layout">el esquema de particiones del disco de referencia</a>.</p>
         </section>
         <section id="assemble">
           <h2>5. Montar el WIM de tres índices</h2>
@@ -271,32 +271,36 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
           <h2>7. Crear la ISO con Oscdimg</h2>
 <span class="step">Paso 7</span>
 <p>Pon tu archivo de respuesta en la raíz del árbol del medio como <code>Autounattend.xml</code> y crea la ISO con <b>Oscdimg</b> del Windows ADK. Uso <code>-m -o -u2 -udfver102</code> y dos entradas de arranque El Torito: BIOS con <code>etfsboot.com</code> y UEFI con <code>efisys.bin</code>.</p>
-<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - untested sample</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
-# Default ADK location. "Program Files (x86)" has spaces: keep it in a variable and call it with &amp;
-$Oscdimg = Join-Path ${env:ProgramFiles(x86)} `
-  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe"
-$Etfs = "$Media\boot\etfsboot.com"                # El Torito entry 1: BIOS
-$Efi  = "$Media\efi\microsoft\boot\efisys.bin"    # El Torito entry 2: UEFI
-$Out  = "$Build\Win11-Pro-3in1.iso"
+# oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
+# The default ADK path contains spaces ("Program Files (x86)").
+$Adk     = Join-Path ${env:ProgramFiles(x86)} `
+  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg"
+$Oscdimg = Join-Path $Adk "oscdimg.exe"
+$Etfs    = Join-Path $Adk "etfsboot.com"          # El Torito entry 1: BIOS
+$Efi     = Join-Path $Adk "efisys.bin"            # El Torito entry 2: UEFI
+$Out     = "$Build\Win11-Pro-3in1.iso"
+foreach ($f in $Oscdimg, $Etfs, $Efi) { if (-not (Test-Path $f)) { throw "Missing: $f" } }
 
-if (-not (Test-Path $Oscdimg)) { throw "oscdimg.exe not found: install the ADK Deployment Tools" }
-if ("$Etfs$Efi" -match '\s') { throw "-bootdata does not accept spaces: use a $Build path without spaces" }
-
-&amp; $Oscdimg -m -o -u2 -udfver102 "-bootdata:2#p0,e,b$Etfs#pEF,e,b$Efi" $Media $Out
-if ($LASTEXITCODE -ne 0) { throw "Oscdimg failed with exit code $LASTEXITCODE" }
+# Build the same command line you would type in cmd, quotes included, and pass it as ONE
+# string: Start-Process hands a single string to the program unchanged.
+$cmdLine = "-m -o -u2 -udfver102 -bootdata:2#p0,e,b`"$Etfs`"#pEF,e,b`"$Efi`" `"$Media`" `"$Out`""
+$p = Start-Process -FilePath $Oscdimg -ArgumentList $cmdLine -NoNewWindow -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Oscdimg failed with exit code $($p.ExitCode)" }
 Get-Item $Out | Select-Object Name, Length</code></pre></figure>
 <ul>
 <li><code>-m</code> ignora el límite de tamaño de la imagen, <code>-o</code> guarda una sola vez los archivos duplicados, <code>-u2</code> escribe solo el sistema de archivos UDF y <code>-udfver102</code> usa UDF 1.02.</li>
-<li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque. Oscdimg no admite espacios dentro de <code>-bootdata</code>; por eso el ejemplo se detiene si las rutas de los archivos de arranque tienen alguno.</li>
-<li>El ADK instala sus propias copias de <code>etfsboot.com</code> y <code>efisys.bin</code> junto a oscdimg.exe. El ejemplo usa las copias del medio original.</li>
+<li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque.</li>
+<li>Igual que mi propio comando, el ejemplo toma los dos archivos de arranque de la carpeta <code>amd64\Oscdimg</code> del ADK, junto a oscdimg.exe.</li>
+<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>No he ejecutado esta forma en PowerShell.</b> Si Oscdimg la rechaza, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
 <li><code>efisys.bin</code> pide "pulsar cualquier tecla" antes de arrancar desde el DVD o la ISO. <code>efisys_noprompt.bin</code> no lo pide.</li>
 </ul>
 <div class="callout lab"><b>De mi laboratorio</b><p>Cuando un usuario arranca el medio terminado, elige la imagen (Completa, Básica o Vanilla) y el disco de destino. Después la instalación sigue sola hasta el escritorio.</p></div>
         </section>
         <section id="answer">
           <h2>El archivo de respuesta, fase por fase</h2>
-<p>Windows Setup lee automáticamente el <code>Autounattend.xml</code> que está en la raíz del medio. Cada ajuste pertenece a una <b>fase de configuración</b> (configuration pass), y cada uno es una decisión aparte. Son extractos depurados, no mi archivo. Crea el tuyo con Windows System Image Manager y añade el espacio de nombres <code>xmlns:wcm</code> al elemento raíz <code>&lt;unattend&gt;</code>.</p>
+<p>Windows Setup lee automáticamente el <code>Autounattend.xml</code> que está en la raíz del medio. Cada ajuste pertenece a una <b>fase de configuración</b> (configuration pass), y cada uno es una decisión aparte. Son extractos depurados, no mi archivo, pero usan los mismos mecanismos que mi archivo: LabConfig para las tres comprobaciones de Setup, BypassNRO en specialize y PreventDeviceEncryption en <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. Crea el tuyo con Windows System Image Manager y añade el espacio de nombres <code>xmlns:wcm</code> al elemento raíz <code>&lt;unattend&gt;</code>.</p>
 <h3>windowsPE: la propia instalación</h3>
 <figure class="code"><figcaption class="lbl">Autounattend.xml - windowsPE (excerpt)</figcaption><pre dir="ltr"><code>&lt;settings pass="windowsPE"&gt;
   &lt;component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64"

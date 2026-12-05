@@ -179,7 +179,7 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
 <div class="callout lab"><b>מהמעבדה שלי</b><p>ב-AIO שלי, Office ו-Chrome יורדים בזמן ההתקנה, ולכן ה-ISO של All-in-one צריך אינטרנט בזמן ההתקנה. 7-Zip מותקן מהקובץ המקומי. במלאה ובבסיסית יש <b>אותן תוכנות</b>: Office, 7-Zip ו-Chrome. Vanilla הוא Pro בלעדיהן.</p></div>
 <div class="callout warn"><b>כדאי לבדוק</b>
 <ul>
-<li><b>מתגים.</b> <code>/S</code> למתקין של 7-Zip ו-<code>setup.exe /configure file.xml</code> ל-Office Deployment Tool מתועדים על ידי היצרנים. <code>/silent /install</code> למוריד ChromeSetup נפוץ מאוד, אבל זו לא השיטה הארגונית ש-Google מתעדת (שם מדובר ב-MSI). בדקו כל מתג מול הגרסה המדויקת של המתקין שאתם מכניסים.</li>
+<li><b>מתגים.</b> <code>/S</code> למתקין של 7-Zip ו-<code>setup.exe /configure file.xml</code> ל-Office Deployment Tool מתועדים על ידי היצרנים. למוריד ChromeSetup אני משתמש ב-<code>/silent /install</code>. זה נפוץ מאוד, אבל זו לא השיטה הארגונית ש-Google מתעדת (שם מדובר ב-MSI). בדקו כל מתג מול הגרסה המדויקת של המתקין שאתם מכניסים.</li>
 <li><b>הקשר הריצה.</b> הסקריפט רץ בתור <b dir="ltr">SYSTEM</b>, לפני שמישהו מתחבר. השתמשו במתקינים שתומכים בהתקנה לכל המחשב, וזכרו ששלב שמוריד קבצים צריך רשת באותו רגע.</li>
 <li><b>המתנה.</b> <code>start /wait</code> מחכה לתהליך שהוא הפעיל. אם מתקין מעביר את העבודה לתהליך בן ונסגר, ההתקנה הבאה עלולה להתחיל מוקדם מדי. בדקו את הלוג.</li>
 <li><b>בלי בדיקת שגיאות ובלי הפעלה מחדש.</b> Setup לא בודק את קודי היציאה של הסקריפט, ו-Microsoft מזהירה לא להפעיל מחדש את המחשב מתוך SetupComplete.cmd.</li>
@@ -213,7 +213,7 @@ echo   exit code %ERRORLEVEL%&gt;&gt;"%LOG%"</code></pre></figure>
           <h2>4. לכידה עם WDS</h2>
 <span class="step">שלב 4</span>
 <p>‏WDS לוכד את כונן ה-Windows המוכלל של מחשב הייחוס לקובץ WIM. קובץ ה-WIM הזה הוא האפשרות <b>המלאה</b> ב-ISO המותקן מראש. באשף הלכידה כתבו שם ברור ל-Image, למשל <code>Windows 11 Pro Full</code>: זה השם שהמשתמשים יראו בהתקנה.</p>
-<p>אם האשף לא מציג את כונן ה-Windows, הפתרון תלוי בסיבה, ופקודת דיסק שגויה עלולה לפגוע במחיצות שהמחשב צריך כדי לעלות. יש לזה עמוד נפרד: <a href="/he/guide/wds/">לכידה עם WDS ופתרון תקלות</a>.</p>
+<p>הלכידה היא WIM של כונן (Volume): הוא שומר את הקבצים של כונן ה-Windows שבחרתם, לא את טבלת המחיצות של הדיסק. אם האשף לא מציג את כונן ה-Windows, הפתרון תלוי בסיבה, ופקודת דיסק שגויה עלולה לפגוע במחיצות שהמחשב צריך כדי לעלות. יש לזה עמוד נפרד: <a href="/he/guide/wds/">לכידה עם WDS ופתרון תקלות</a>, כולל <a href="/he/guide/wds/#layout">מבנה המחיצות בדיסק הייחוס</a>.</p>
         </section>
         <section id="assemble">
           <h2>5. להרכיב WIM עם שלושה אינדקסים</h2>
@@ -271,32 +271,36 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
           <h2>7. לבנות את ה-ISO עם Oscdimg</h2>
 <span class="step">שלב 7</span>
 <p>שמים את קובץ התשובות בשורש עץ המדיה בשם <code>Autounattend.xml</code>, ובונים את ה-ISO עם <b>Oscdimg</b> מתוך Windows ADK. אני משתמש ב-<code>-m -o -u2 -udfver102</code> ובשתי רשומות אתחול El Torito: ‏BIOS עם <code>etfsboot.com</code> ו-UEFI עם <code>efisys.bin</code>.</p>
-<figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - untested sample</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
-# Default ADK location. "Program Files (x86)" has spaces: keep it in a variable and call it with &amp;
-$Oscdimg = Join-Path ${env:ProgramFiles(x86)} `
-  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe"
-$Etfs = "$Media\boot\etfsboot.com"                # El Torito entry 1: BIOS
-$Efi  = "$Media\efi\microsoft\boot\efisys.bin"    # El Torito entry 2: UEFI
-$Out  = "$Build\Win11-Pro-3in1.iso"
+# oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
+# The default ADK path contains spaces ("Program Files (x86)").
+$Adk     = Join-Path ${env:ProgramFiles(x86)} `
+  "Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg"
+$Oscdimg = Join-Path $Adk "oscdimg.exe"
+$Etfs    = Join-Path $Adk "etfsboot.com"          # El Torito entry 1: BIOS
+$Efi     = Join-Path $Adk "efisys.bin"            # El Torito entry 2: UEFI
+$Out     = "$Build\Win11-Pro-3in1.iso"
+foreach ($f in $Oscdimg, $Etfs, $Efi) { if (-not (Test-Path $f)) { throw "Missing: $f" } }
 
-if (-not (Test-Path $Oscdimg)) { throw "oscdimg.exe not found: install the ADK Deployment Tools" }
-if ("$Etfs$Efi" -match '\s') { throw "-bootdata does not accept spaces: use a $Build path without spaces" }
-
-&amp; $Oscdimg -m -o -u2 -udfver102 "-bootdata:2#p0,e,b$Etfs#pEF,e,b$Efi" $Media $Out
-if ($LASTEXITCODE -ne 0) { throw "Oscdimg failed with exit code $LASTEXITCODE" }
+# Build the same command line you would type in cmd, quotes included, and pass it as ONE
+# string: Start-Process hands a single string to the program unchanged.
+$cmdLine = "-m -o -u2 -udfver102 -bootdata:2#p0,e,b`"$Etfs`"#pEF,e,b`"$Efi`" `"$Media`" `"$Out`""
+$p = Start-Process -FilePath $Oscdimg -ArgumentList $cmdLine -NoNewWindow -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Oscdimg failed with exit code $($p.ExitCode)" }
 Get-Item $Out | Select-Object Name, Length</code></pre></figure>
 <ul>
 <li><code>-m</code> מתעלם ממגבלת הגודל של ה-Image, <code>-o</code> שומר קבצים כפולים פעם אחת, <code>-u2</code> כותב מערכת קבצים UDF בלבד, ו-<code>-udfver102</code> משתמש ב-UDF 1.02.</li>
-<li><code>-bootdata:2</code> אומר שתי רשומות. <code>p0</code> הוא BIOS, ‏<code>pEF</code> הוא UEFI, ‏<code>e</code> מבטל אמולציית דיסקט ו-<code>b</code> הוא קובץ האתחול. ‏Oscdimg לא מקבל רווחים בתוך <code>-bootdata</code>, ולכן הדוגמה נעצרת אם יש רווח בנתיבי קובצי האתחול.</li>
-<li>‏ADK מתקין עותקים משלו של <code>etfsboot.com</code> ו-<code>efisys.bin</code> ליד oscdimg.exe. הדוגמה משתמשת בעותקים מהמדיה המקורית.</li>
+<li><code>-bootdata:2</code> אומר שתי רשומות. <code>p0</code> הוא BIOS, ‏<code>pEF</code> הוא UEFI, ‏<code>e</code> מבטל אמולציית דיסקט ו-<code>b</code> הוא קובץ האתחול.</li>
+<li>כמו בפקודה שלי, הדוגמה לוקחת את שני קובצי האתחול מהתיקייה <code>amd64\Oscdimg</code> של ‏ADK, ליד oscdimg.exe.</li>
+<li><b>רווחים.</b> בנתיב ברירת המחדל של ADK יש רווחים, ובעמוד של Microsoft על Oscdimg כתוב לא להשתמש ברווחים באפשרויות האתחול. הדוגמה שמה מירכאות סביב כל נתיב, כמו שמקלידים ב-cmd, ומעבירה את כל השורה ל-oscdimg.exe בלי שינוי. <b>לא הרצתי את הצורה הזו ב-PowerShell.</b> אם Oscdimg לא מקבל אותה, העתיקו את שני קובצי האתחול לתיקייה בלי רווחים והפנו אליה את <code>$Etfs</code> ו-<code>$Efi</code>.</li>
 <li><code>efisys.bin</code> מבקש "press any key" לפני אתחול מה-DVD או מה-ISO. <code>efisys_noprompt.bin</code> לא מבקש.</li>
 </ul>
 <div class="callout lab"><b>מהמעבדה שלי</b><p>כשמשתמש מאתחל מהמדיה המוכנה, הוא בוחר את ה-Image (מלאה, בסיסית או Vanilla) ואת דיסק היעד. מכאן ההתקנה ממשיכה לבד עד שולחן העבודה.</p></div>
         </section>
         <section id="answer">
           <h2>קובץ התשובות, שלב אחר שלב</h2>
-<p>‏Windows Setup קורא אוטומטית את <code>Autounattend.xml</code> שבשורש המדיה. כל הגדרה שייכת ל<b>שלב תצורה</b> (Configuration Pass), וכל אחת היא החלטה נפרדת. אלה קטעים מנוקים, לא הקובץ שלי. צרו קובץ משלכם ב-Windows System Image Manager, והוסיפו את מרחב השמות <code>xmlns:wcm</code> לאלמנט השורש <code>&lt;unattend&gt;</code>.</p>
+<p>‏Windows Setup קורא אוטומטית את <code>Autounattend.xml</code> שבשורש המדיה. כל הגדרה שייכת ל<b>שלב תצורה</b> (Configuration Pass), וכל אחת היא החלטה נפרדת. אלה קטעים מנוקים, לא הקובץ שלי, אבל הם משתמשים באותם מנגנונים כמו הקובץ שלי: ‏LabConfig לשלוש הבדיקות של Setup, ‏BypassNRO בשלב specialize, ו-PreventDeviceEncryption ברכיב <code>Microsoft-Windows-SecureStartup-FilterDriver</code>. צרו קובץ משלכם ב-Windows System Image Manager, והוסיפו את מרחב השמות <code>xmlns:wcm</code> לאלמנט השורש <code>&lt;unattend&gt;</code>.</p>
 <h3>‏windowsPE: ההתקנה עצמה</h3>
 <figure class="code"><figcaption class="lbl">Autounattend.xml - windowsPE (excerpt)</figcaption><pre dir="ltr"><code>&lt;settings pass="windowsPE"&gt;
   &lt;component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64"
