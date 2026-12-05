@@ -69,7 +69,7 @@ GUIDE = dict(
 <ol>
 <li><b>מתקינים את ה-AIO על מחשב הייחוס דרך PXE.</b> ב-WDS אני מפעיל רק את ה-Boot Image של ההתקנה. אתחול ה-WDS האוטומטי מגיע עד בחירת הדיסק והמחיצה, ושם אני בוחר את היעד. אחר כך ההתקנה ממשיכה עד OOBE.</li>
 <li><b>במסך OOBE לוחצים <bdi dir="ltr"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd></bdi>.</b> Windows מופעל מחדש במצב Audit Mode, מחובר כ-Administrator המובנה, עם כלי System Preparation פתוח.</li>
-<li><b>בודקים לפני Sysprep.</b> ב-Audit Mode אני מוודא את ההתקנה המוכנה: התוכנות מ-SetupComplete.cmd מותקנות ונפתחות, והלוג (<code>%WINDIR%\\Logs\\SetupComplete.log</code> בדוגמה) מציג את קודי היציאה שלהן. אני גם מנקה מטמונים ובודק שלא נשארו מההתקנה חשבונות או פרופילים לא רצויים. בחרו את שלבי הניקוי שלכם, ואל תמחקו את תבנית הפרופיל Default או חשבון מובנה כלשהו.</li>
+<li><b>בודקים לפני Sysprep.</b> ב-Audit Mode אני מוודא את ההתקנה המוכנה: התוכנות מ-SetupComplete.cmd מותקנות ונפתחות, והלוג (<code>%WINDIR%\\Logs\\SetupComplete.log</code> בדוגמה) מציג את קודי היציאה שלהן. אני גם מנקה מטמונים ובודק אם נשארו מההתקנה חשבונות או פרופילים. אם חשבון ההתקנה <code>defaultuser0</code> עדיין קיים, אני מסיר את החשבון ואת קובצי הפרופיל שלו לפני Sysprep והלכידה. משאירים את תבנית פרופיל ברירת המחדל של Windows, ‏<code>C:\\Users\\Default</code>, ואת כל החשבונות המובנים.</li>
 <li><b>מריצים Sysprep עם OOBE, ‏Generalize ו-Quit.</b> בכלי System Preparation בוחרים <i dir="ltr">Enter System Out-of-Box Experience (OOBE)</i>, מסמנים <i>Generalize</i>, וב-<i dir="ltr">Shutdown Options</i> בוחרים <i>Quit</i>. הפקודה שלמטה עושה את אותו הדבר. מחכים ש-Sysprep יסתיים בהצלחה.</li>
 </ol>
 [[code:sysprep]]

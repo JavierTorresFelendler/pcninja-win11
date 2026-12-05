@@ -70,7 +70,7 @@ GUIDE = dict(
 <ol>
 <li><b>Deploy the AIO to the reference machine over PXE.</b> In WDS I enable only the deployment boot image. The unattended WDS boot goes as far as disk and partition selection, where I choose the destination. Setup then continues to OOBE.</li>
 <li><b>At OOBE press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F3</kbd>.</b> Windows restarts into Audit Mode, signed in as the built-in Administrator, with the System Preparation Tool open.</li>
-<li><b>Inspect it before Sysprep.</b> In Audit Mode I verify the prepared installation: the apps from SetupComplete.cmd are installed and open, and the log (<code>%WINDIR%\\Logs\\SetupComplete.log</code> in the sample) shows their exit codes. I also clear caches and check for unwanted accounts or profiles left over from setup. Choose your own cleanup steps, and do not delete the Default profile template or any built-in account.</li>
+<li><b>Inspect it before Sysprep.</b> In Audit Mode I verify the prepared installation: the apps from SetupComplete.cmd are installed and open, and the log (<code>%WINDIR%\\Logs\\SetupComplete.log</code> in the sample) shows their exit codes. I also clear caches and check for accounts or profiles left over from setup. If the setup account <code>defaultuser0</code> is still there, I remove that account and its profile files before Sysprep and capture. Keep the Windows default profile template, <code>C:\\Users\\Default</code>, and every built-in account.</li>
 <li><b>Run Sysprep with OOBE, Generalize and Quit.</b> In the System Preparation Tool choose <i>Enter System Out-of-Box Experience (OOBE)</i>, tick <i>Generalize</i> and set <i>Shutdown Options</i> to <i>Quit</i>. The command below does the same. Wait until Sysprep finishes successfully.</li>
 </ol>
 [[code:sysprep]]
