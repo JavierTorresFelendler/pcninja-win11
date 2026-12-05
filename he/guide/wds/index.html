@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>לכידה עם WDS ופתרון תקלות - מדריך טכנאים של PcNinja</title>
+  <meta name="description" content="לכידה עם WDS של מחשב ייחוס עם Windows 11 אחרי Sysprep, למה אשף הלכידה לא מציג את כונן ה-Windows, ומה המשמעות של הוצאת WDS משימוש על ידי Microsoft.">
+  <link rel="canonical" href="https://win11.pcninja.pro/he/guide/wds/">
+  <link rel="alternate" hreflang="en" href="https://win11.pcninja.pro/guide/wds/">
+  <link rel="alternate" hreflang="es" href="https://win11.pcninja.pro/es/guide/wds/">
+  <link rel="alternate" hreflang="he" href="https://win11.pcninja.pro/he/guide/wds/">
+  <link rel="alternate" hreflang="x-default" href="https://win11.pcninja.pro/guide/wds/">
+  <meta property="og:title" content="לכידה עם WDS ופתרון תקלות - מדריך טכנאים של PcNinja">
+  <meta property="og:description" content="לכידה עם WDS של מחשב ייחוס עם Windows 11 אחרי Sysprep, למה אשף הלכידה לא מציג את כונן ה-Windows, ומה המשמעות של הוצאת WDS משימוש על ידי Microsoft.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://win11.pcninja.pro/he/guide/wds/">
+  <meta property="og:image" content="https://www.pcninja.pro/assets/logo-512.png">
+  <meta name="theme-color" content="#012456">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>(function(){var P={en:'/',es:'/es/',he:'/he/'},K='pcninja-lang',s=null,q=/[?&]lang=(en|es|he)\b/.exec(location.search);
+try{if(q){localStorage.setItem(K,q[1]);}s=localStorage.getItem(K);}catch(e){}
+if(q){history.replaceState(null,'',location.pathname+location.hash);return;}
+if(location.pathname!=='/')return;
+if(!s){var L=navigator.languages||[navigator.language||''];for(var i=0;i<L.length;i++){var c=String(L[i]).slice(0,2).toLowerCase();if(c==='iw')c='he';if(P[c]){s=c;break;}}}
+if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/he/"><img src="/assets/logo.png" alt="" width="40" height="40"><span>Win11 Pc Ninja</span></a>
+      <div class="menus">
+        <ul class="nav">
+          <li><a href="https://www.pcninja.pro/he/">PcNinja</a></li>
+          <li><a href="https://help.pcninja.pro/">תמיכה מרחוק</a></li>
+          <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        </ul>
+        <ul class="langs" aria-label="Language"><li><a href="/guide/wds/?lang=en" hreflang="en" lang="en">EN</a></li><li><a href="/es/guide/wds/?lang=es" hreflang="es" lang="es">ES</a></li><li><a href="/he/guide/wds/?lang=he" hreflang="he" lang="he" aria-current="true">עב</a></li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="guide-hero">
+      <div class="wrap">
+        <ol class="crumbs"><li><a href="/he/">קבצי ISO של Windows</a></li><li><a href="/he/guide/">מדריך טכנאים</a></li></ol>
+        <h1>לכידה עם WDS ופתרון תקלות</h1>
+        <p class="lede">שלב 4 במדריך הטכנאים: לכידה של מחשב הייחוס המוכלל עם Windows Deployment Services, ומה לבדוק כשאשף הלכידה לא מציג את כונן ה-Windows.</p>
+      </div>
+    </div>
+    <div class="wrap guide">
+      <nav class="toc" aria-label="בעמוד הזה">
+        <h2>בעמוד הזה</h2>
+        <ol>
+          <li><a href="#capture">לכידת מחשב הייחוס</a></li>
+          <li><a href="#volume">כונן ה-Windows לא מופיע</a></li>
+          <li><a href="#status">‏WDS היום: מה Microsoft תומכת</a></li>
+        </ol>
+      </nav>
+      <article class="doc">
+        <section id="capture">
+          <h2>לכידת מחשב הייחוס</h2>
+<p>אחרי <code>sysprep /generalize /oobe /shutdown</code> מאתחלים את מחשב הייחוס מהרשת, לא מהדיסק שלו, ובוחרים את ה-Boot Image של הלכידה. באשף הלכידה:</p>
+<ol>
+<li>בוחרים את כונן ה-Windows ללכידה.</li>
+<li>כותבים את שם ה-Image שהמשתמשים יראו, למשל <code>Windows 11 Pro Full</code>, ותיאור.</li>
+<li>בוחרים איפה לשמור את ה-WIM, והאם להעלות אותו לשרת ה-WDS.</li>
+</ol>
+<p>התוצאה תהיה אינדקס 1 (מלאה) ב<a href="/he/guide/#assemble">שלב 5 במדריך</a>.</p>
+        </section>
+        <section id="volume">
+          <h2>כונן ה-Windows לא מופיע</h2>
+<p>אם האשף לא מציג את כונן ה-Windows, קודם בודקים איזו משתי הבעיות יש לכם:</p>
+<div class="tbl"><table>
+<thead><tr><th>מה diskpart מציג</th><th>סיבה סבירה</th><th>מה לעשות</th></tr></thead>
+<tbody>
+<tr><td><code>list disk</code> לא מציג את הדיסק</td><td>בסביבת הלכידה אין דרייבר לבקר האחסון.</td><td>מוסיפים את דרייבר האחסון המתאים ל-Boot Image של הלכידה. לא משנים אף מחיצה.</td></tr>
+<tr><td>הדיסק ומחיצת ה-Windows קיימים, אבל למחיצה אין אות כונן שאפשר להשתמש בה</td><td>המחיצה קיימת, אבל סביבת הלכידה לא טוענת אותה עם אות.</td><td>קודם בודקים אותה (למטה). משנים רק את המחיצה שזיהיתם כמחיצת Windows.</td></tr>
+</tbody></table></div>
+<h3>בודקים לפני שמשנים משהו</h3>
+<p>פותחים שורת פקודה בסביבת הלכידה (<kbd>Shift</kbd>+<kbd>F10</kbd>) ובודקים את הדיסק, את סוג המחיצה ואת המאפיינים שלה. הטקסט שאחרי החיצים הוא הערה, לא מקלידים אותו.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+list disk
+select disk 0            &lt;- the disk you identified; 0 is only an example
+list partition
+select partition 3       &lt;- the Windows partition you identified; 3 is only an example
+detail partition         &lt;- read Type, Hidden, Required, Attrib and the volume line
+list volume</code></pre></figure>
+<p>בדיסק GPT, ה-<b>Type</b> של המחיצה אומר מה היא:</p>
+<div class="tbl"><table>
+<thead><tr><th>GUID של הסוג</th><th>מחיצה</th><th>לגעת בה?</th></tr></thead>
+<tbody>
+<tr><td><code>ebd0a0a2-b9e5-4433-87c0-68b6b72699c7</code></td><td>Basic data: מחיצת ה-Windows (ומחיצות נתונים אחרות)</td><td>רק בזו שזיהיתם כ-Windows</td></tr>
+<tr><td><code>c12a7328-f81f-11d2-ba4b-00a0c93ec93b</code></td><td>מחיצת המערכת EFI</td><td>לא</td></tr>
+<tr><td><code>e3c9e316-0b5c-4db8-817d-f92df00215ae</code></td><td>‏Microsoft Reserved ‏(MSR)</td><td>לא</td></tr>
+<tr><td><code>de94bba4-06d1-4d40-a16a-bfd50179d6ac</code></td><td>Recovery</td><td>לא</td></tr>
+</tbody></table></div>
+<p>מוודאים שזו מחיצת ה-Windows לפי הגודל והסוג, ולפי <code>list volume</code> (מערכת קבצים NTFS). אחר כך קוראים את המאפיינים שלה ב-<code>detail partition</code>: ‏<i dir="ltr">Hidden</i>, ‏<i dir="ltr">Required</i>, ‏<i dir="ltr">No default drive letter</i>.</p>
+<h3>הפתרון שאני משתמש בו</h3>
+<div class="callout lab"><b>מהמעבדה שלי</b><p>כשאבחנתי את זה במחיצת ה-Windows שזיהיתי, אני מנקה את מאפייני ה-GPT שלה, נותן לה אות כונן, ובאשף לוחץ <b>Back</b> ואז <b>Next</b> כדי שיסרוק את הכוננים מחדש. במחשב אחד זה היה דיסק 0, מחיצה 3. זו דוגמה, לא מספר להעתיק.</p></div>
+<figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
+select partition 3       &lt;- same example partition: check it again before changing it
+gpt attributes=0x0000000000000000
+assign letter=W
+detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
+exit</code></pre></figure>
+<div class="callout warn"><b>כדאי לבדוק</b>
+<ul>
+<li>אף פעם לא מעתיקים מספר מחיצה ממדריך. בוחרים את הדיסק והמחיצה שזיהיתם <b>במחשב הזה</b>, ובודקים שוב את <code>detail partition</code> לפני שמשנים.</li>
+<li>לא נוגעים במחיצות EFI, ‏MSR ו-Recovery. שינוי שלהן עלול למנוע מהמחשב לעלות או לשבור את סביבת השחזור של Windows.</li>
+<li>בדיסק MBR (מחשב ייחוס עם Legacy BIOS) אין מאפייני GPT. בודקים את <code>list volume</code> ורק נותנים אות.</li>
+</ul></div>
+        </section>
+        <section id="status">
+          <h2>‏WDS היום: מה Microsoft תומכת</h2>
+<p>‏WDS הוא כלי ותיק, ו-Microsoft מוציאה אותו משימוש בהדרגה. מה שכתוב היום ב<a href="https://learn.microsoft.com/windows/deployment/wds-boot-support">עמוד התמיכה של Microsoft על WDS</a>:</p>
+<ul>
+<li><b>יוצא משימוש (Deprecated).</b> ‏WDS יוצא משימוש החל מגרסת Windows Server שאחרי Windows Server 2025. זה כולל את התפקיד, את הכלים שלו ואת אתחול ה-PXE שלו.</li>
+<li><b>התקנת Windows 11 דרך WDS חסומה.</b> שימוש ב-<code>boot.wim</code> ממדיית ההתקנה כדי להריץ את Windows Setup במצב WDS לא נתמך ב-Windows 11, ולכן אי אפשר לבצע התקנה מלאה של Windows 11 עם WDS בלבד.</li>
+<li><b>אתחול PXE של Boot Images מותאמים עדיין עובד.</b> לפי Microsoft, השינוי לא משפיע על אתחול PXE עם Boot Images מותאמים.</li>
+<li><b>התקנה ללא מגע (Hands-free).</b> מאז הגרסה של אפריל 2026, ‏WDS כבר לא תומך כברירת מחדל בהתקנה ללא מגע. ‏Microsoft מקשרת מאותו עמוד להנחיות ההקשחה שלה.</li>
+</ul>
+<p>העמוד של Microsoft לא אומר אם Capture Images כלולים. אני מתייחס למצב התמיכה בתהליך הלכידה הזה כ<b>לא ידוע</b>. גם הגרסאות במעבדה שלי מופיעות כאן כלא ידועות עד שאאמת אותן:</p>
+<div class="tbl"><table>
+<tbody>
+<tr><td>גרסת שרת ה-WDS</td><td>לא ידוע</td></tr>
+<tr><td>הגרסה של ה-Boot Image שממנו נוצר ה-Capture Image</td><td>לא ידוע</td></tr>
+</tbody></table></div>
+<div class="nextprev"><a class="btn btn-line" href="/he/guide/">חזרה למדריך הטכנאים</a><a class="btn btn-line" href="/he/">חזרה להורדות</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Win11 Pc Ninja</span>
+      <ul>
+        <li><a href="/he/">קבצי ISO של Windows</a></li>
+        <li><a href="https://www.pcninja.pro/he/">PcNinja - דף הבית</a></li>
+        <li><a href="https://help.pcninja.pro/">תמיכה מרחוק</a></li>
+        <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

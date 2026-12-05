@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WDS capture and troubleshooting - PcNinja technician guide</title>
+  <meta name="description" content="Capture a Sysprepped Windows 11 reference machine with WDS, find out why the capture wizard does not list the Windows volume, and what Microsoft's WDS deprecation means.">
+  <link rel="canonical" href="https://win11.pcninja.pro/guide/wds/">
+  <link rel="alternate" hreflang="en" href="https://win11.pcninja.pro/guide/wds/">
+  <link rel="alternate" hreflang="es" href="https://win11.pcninja.pro/es/guide/wds/">
+  <link rel="alternate" hreflang="he" href="https://win11.pcninja.pro/he/guide/wds/">
+  <link rel="alternate" hreflang="x-default" href="https://win11.pcninja.pro/guide/wds/">
+  <meta property="og:title" content="WDS capture and troubleshooting - PcNinja technician guide">
+  <meta property="og:description" content="Capture a Sysprepped Windows 11 reference machine with WDS, find out why the capture wizard does not list the Windows volume, and what Microsoft's WDS deprecation means.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://win11.pcninja.pro/guide/wds/">
+  <meta property="og:image" content="https://www.pcninja.pro/assets/logo-512.png">
+  <meta name="theme-color" content="#012456">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>(function(){var P={en:'/',es:'/es/',he:'/he/'},K='pcninja-lang',s=null,q=/[?&]lang=(en|es|he)\b/.exec(location.search);
+try{if(q){localStorage.setItem(K,q[1]);}s=localStorage.getItem(K);}catch(e){}
+if(q){history.replaceState(null,'',location.pathname+location.hash);return;}
+if(location.pathname!=='/')return;
+if(!s){var L=navigator.languages||[navigator.language||''];for(var i=0;i<L.length;i++){var c=String(L[i]).slice(0,2).toLowerCase();if(c==='iw')c='he';if(P[c]){s=c;break;}}}
+if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/assets/logo.png" alt="" width="40" height="40"><span>Win11 Pc Ninja</span></a>
+      <div class="menus">
+        <ul class="nav">
+          <li><a href="https://www.pcninja.pro/">PcNinja</a></li>
+          <li><a href="https://help.pcninja.pro/en/">Remote support</a></li>
+          <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        </ul>
+        <ul class="langs" aria-label="Language"><li><a href="/guide/wds/?lang=en" hreflang="en" lang="en" aria-current="true">EN</a></li><li><a href="/es/guide/wds/?lang=es" hreflang="es" lang="es">ES</a></li><li><a href="/he/guide/wds/?lang=he" hreflang="he" lang="he">עב</a></li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="guide-hero">
+      <div class="wrap">
+        <ol class="crumbs"><li><a href="/">Windows ISOs</a></li><li><a href="/guide/">Technician guide</a></li></ol>
+        <h1>WDS capture and troubleshooting</h1>
+        <p class="lede">Step 4 of the technician guide: capture the generalized reference machine with Windows Deployment Services, and what to check when the capture wizard does not show the Windows volume.</p>
+      </div>
+    </div>
+    <div class="wrap guide">
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#capture">Capture the reference machine</a></li>
+          <li><a href="#volume">The Windows volume is missing</a></li>
+          <li><a href="#status">WDS today: what Microsoft supports</a></li>
+        </ol>
+      </nav>
+      <article class="doc">
+        <section id="capture">
+          <h2>Capture the reference machine</h2>
+<p>After <code>sysprep /generalize /oobe /shutdown</code>, start the reference machine from the network, not from its disk, and pick the capture boot image. In the capture wizard:</p>
+<ol>
+<li>Choose the Windows volume to capture.</li>
+<li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
+<li>Choose where to save the WIM, and whether to upload it to the WDS server.</li>
+</ol>
+<p>The result becomes index 1 (Full) in <a href="/guide/#assemble">step 5 of the guide</a>.</p>
+        </section>
+        <section id="volume">
+          <h2>The Windows volume is missing</h2>
+<p>If the wizard does not list the Windows volume, first find out which of two problems you have:</p>
+<div class="tbl"><table>
+<thead><tr><th>What diskpart shows</th><th>Likely cause</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><code>list disk</code> does not show the disk</td><td>The capture environment has no driver for the storage controller.</td><td>Add the right storage driver to the capture boot image. Do not change any partition.</td></tr>
+<tr><td>The disk and the Windows partition are there, but the partition has no usable drive letter</td><td>The partition exists, but the capture environment does not mount it with a letter.</td><td>Inspect it first (below). Change only the partition you identified as Windows.</td></tr>
+</tbody></table></div>
+<h3>Inspect before you change anything</h3>
+<p>Open a command prompt in the capture environment (<kbd>Shift</kbd>+<kbd>F10</kbd>) and look at the disk, the partition type and its attributes. The text after the arrows is a note, do not type it.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+list disk
+select disk 0            &lt;- the disk you identified; 0 is only an example
+list partition
+select partition 3       &lt;- the Windows partition you identified; 3 is only an example
+detail partition         &lt;- read Type, Hidden, Required, Attrib and the volume line
+list volume</code></pre></figure>
+<p>On a GPT disk, the partition <b>Type</b> tells you what each partition is:</p>
+<div class="tbl"><table>
+<thead><tr><th>Type GUID</th><th>Partition</th><th>Touch it?</th></tr></thead>
+<tbody>
+<tr><td><code>ebd0a0a2-b9e5-4433-87c0-68b6b72699c7</code></td><td>Basic data: the Windows partition (and other data partitions)</td><td>Only the one you identified as Windows</td></tr>
+<tr><td><code>c12a7328-f81f-11d2-ba4b-00a0c93ec93b</code></td><td>EFI system partition</td><td>No</td></tr>
+<tr><td><code>e3c9e316-0b5c-4db8-817d-f92df00215ae</code></td><td>Microsoft reserved (MSR)</td><td>No</td></tr>
+<tr><td><code>de94bba4-06d1-4d40-a16a-bfd50179d6ac</code></td><td>Recovery</td><td>No</td></tr>
+</tbody></table></div>
+<p>Confirm that it is the Windows partition from its size and type, and from <code>list volume</code> (file system NTFS). Then read its attributes in <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
+<h3>The fix I use</h3>
+<div class="callout lab"><b>From my lab</b><p>When I have diagnosed it on the identified Windows partition, I clear its GPT attributes, give it a drive letter, and go <b>Back</b> and then <b>Next</b> in the wizard so it scans the volumes again. On one machine that was disk 0, partition 3. That is an example, not a number to copy.</p></div>
+<figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
+select partition 3       &lt;- same example partition: check it again before changing it
+gpt attributes=0x0000000000000000
+assign letter=W
+detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
+exit</code></pre></figure>
+<div class="callout warn"><b>Check this</b>
+<ul>
+<li>Never copy a partition number from a guide. Select the disk and partition you identified on <b>this</b> machine, and check <code>detail partition</code> again before you change it.</li>
+<li>Leave the EFI, MSR and Recovery partitions alone. Changing them can stop the machine from booting or break Windows Recovery.</li>
+<li>On an MBR disk (a Legacy BIOS reference machine) there are no GPT attributes. Check <code>list volume</code> and only assign a letter.</li>
+</ul></div>
+        </section>
+        <section id="status">
+          <h2>WDS today: what Microsoft supports</h2>
+<p>WDS is old, and Microsoft is retiring it step by step. What Microsoft's <a href="https://learn.microsoft.com/windows/deployment/wds-boot-support">WDS boot support page</a> says today:</p>
+<ul>
+<li><b>Deprecated.</b> WDS is deprecated beginning with the Windows Server version after Windows Server 2025. That includes the role, its tools and its PXE boot.</li>
+<li><b>Windows 11 setup through WDS is blocked.</b> Using <code>boot.wim</code> from installation media to run Windows Setup in WDS mode is not supported for Windows 11, so an end-to-end Windows 11 deployment with WDS alone is not possible.</li>
+<li><b>PXE boot of custom boot images still works.</b> Microsoft says the change does not affect PXE booting devices with custom boot images.</li>
+<li><b>Hands-free deployment.</b> Since the April 2026 release, WDS no longer supports hands-free deployment by default. Microsoft links its hardening guidance from the same page.</li>
+</ul>
+<p>Microsoft's page does not say whether capture images are covered. I treat the support status of this capture workflow as <b>unknown</b>. The versions in my lab are also listed here as unknown until I confirm them:</p>
+<div class="tbl"><table>
+<tbody>
+<tr><td>WDS server version</td><td>Unknown</td></tr>
+<tr><td>Version of the boot image the capture image was made from</td><td>Unknown</td></tr>
+</tbody></table></div>
+<div class="nextprev"><a class="btn btn-line" href="/guide/">Back to the technician guide</a><a class="btn btn-line" href="/">Back to the downloads</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Win11 Pc Ninja</span>
+      <ul>
+        <li><a href="/">Windows ISOs</a></li>
+        <li><a href="https://www.pcninja.pro/">PcNinja home</a></li>
+        <li><a href="https://help.pcninja.pro/en/">Remote support</a></li>
+        <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

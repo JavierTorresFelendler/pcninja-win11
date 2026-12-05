@@ -78,9 +78,19 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <p class="intro">כל Build שלי מתחיל מה-Image הרשמי של Microsoft, ואני משאיר בו רק את מהדורת Professional. מהדורות Home, Education ושאר המהדורות לא כלולות.</p>
         <ol class="opts">
           <li class="opt"><span class="k">אפשרות 1</span><h3>מלאה</h3><p>מערכת עובדת לגמרי עם Office, 7-Zip ו-Chrome.</p></li>
-          <li class="opt"><span class="k">אפשרות 2</span><h3>תוכנות בסיסיות</h3><p>Windows Pro עם התוכנות החיוניות.</p></li>
+          <li class="opt"><span class="k">אפשרות 2</span><h3>תוכנות בסיסיות</h3><p>Windows Pro עם אותן תוכנות כמו במלאה: Office, 7-Zip ו-Chrome.</p></li>
           <li class="opt"><span class="k">אפשרות 3</span><h3>Vanilla</h3><p>רק ה-Image של Windows Pro מ-Microsoft, בלי שום תוספת.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="howto">
+          <h2>איך אני בונה את קבצי ה-ISO</h2>
+          <p>כל גרסה מתחילה מהמדיה הרשמית של Microsoft באנגלית (en-US). אני משאיר רק את Windows 11 Pro, בונה קודם את ה-Image של All-in-one עם התוכנות, מתקין אותו על מחשב ייחוס, לוכד אותו עם WDS ומשלב את המלאה, הבסיסית ו-Vanilla ב-Image אחד. מדריך הטכנאים מראה כל שלב עם דוגמאות של DISM, ‏Sysprep ו-Oscdimg, כדי שתוכלו להכניס תוכנות משלכם.</p>
+          <div class="links"><a class="btn btn-line" href="/he/guide/">למדריך הטכנאים</a><a class="btn btn-line" href="/he/guide/wds/">לכידה עם WDS ופתרון תקלות</a></div>
+        </div>
       </div>
     </section>
 
@@ -92,7 +102,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
             <li>השתמשתי באימג'ים האלה להתקנה נקייה של Windows 11 גם במחשבים חדשים וגם במחשבים ישנים עם Legacy BIOS שאינם עומדים בדרישות החומרה של Microsoft.</li>
             <li>שפת ה-ISO היא תמיד אנגלית (en-US). אפשר להוסיף את השפה שלכם אחרי ההתקנה, בהגדרות &gt; שעה ושפה. מדריך מפורט בדרך.</li>
             <li>אל תשתמשו באפשרויות של Rufus לעקיפת בדיקות החומרה.</li>
-            <li>ההתקנה נכנסת אוטומטית למשתמש Administrator המקומי. כדי לבטל את זה, מחקו את <code>autounattend.xml</code> מתיקיית השורש של ה-ISO.</li>
+            <li>ההתקנה נכנסת אוטומטית למשתמש Administrator המקומי. את זה עושה הקובץ <code>autounattend.xml</code> שבתיקיית השורש של ה-ISO, והוא גם קובע שפה ואזור, מדלג על בדיקות החומרה של Setup ועוד. מחיקה שלו מבטלת את כל ההגדרות האלה, לא רק את הכניסה האוטומטית.</li>
             <li>התקנות All-in-one צריכות אינטרנט (Office ו-Chrome יורדים במהלך ההתקנה). תמונות שמותקנות מראש עובדות בלי אינטרנט.</li>
             <li>אם הורדתם ממני אימג׳ של Windows ואתם צריכים עזרה בהתקנה או בשדרוג, <a href="https://help.pcninja.pro/aboutMe/contact/">אפשר לפנות אליי לתמיכה דרך PcNinja</a>.</li>
             <li>צריכים רק Office? השתמשו ב-<a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update ושדרוג Windows באפליקציה אחת.</li>
@@ -131,6 +141,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <li><a href="https://www.pcninja.pro/he/">PcNinja - דף הבית</a></li>
         <li><a href="https://help.pcninja.pro/">תמיכה מרחוק</a></li>
         <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        <li><a href="/he/guide/">מדריך טכנאים</a></li>
         <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
       </ul>
     </div>

@@ -78,9 +78,19 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <p class="intro">Every build starts from Microsoft's official image, and I keep only the Professional edition. Home, Education and the other editions are not included.</p>
         <ol class="opts">
           <li class="opt"><span class="k">option 1</span><h3>Full</h3><p>Fully working system with Office, Chrome and 7-Zip.</p></li>
-          <li class="opt"><span class="k">option 2</span><h3>Basic apps</h3><p>Windows Pro with the essential programs.</p></li>
+          <li class="opt"><span class="k">option 2</span><h3>Basic apps</h3><p>Windows Pro with the same apps as Full: Office, Chrome and 7-Zip.</p></li>
           <li class="opt"><span class="k">option 3</span><h3>Vanilla</h3><p>Microsoft's Windows Pro image only, nothing added.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="howto">
+          <h2>How I build these ISOs</h2>
+          <p>Every release starts from Microsoft's official en-US media. I keep only Windows 11 Pro, build the All-in-one image with the apps first, then install it on a reference machine, capture it with WDS and combine Full, Basic and Vanilla into one image. The technician guide shows each step with DISM, Sysprep and Oscdimg examples, so you can swap in your own apps.</p>
+          <div class="links"><a class="btn btn-line" href="/guide/">Read the technician guide</a><a class="btn btn-line" href="/guide/wds/">WDS capture and troubleshooting</a></div>
+        </div>
       </div>
     </section>
 
@@ -92,7 +102,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
             <li>I’ve used these images for clean installs of Windows 11 on modern PCs and on older PCs with Legacy BIOS that fall outside Microsoft’s hardware requirements.</li>
             <li>The ISO language is always English (en-US). You can add your own display language after setup in Settings &gt; Time &amp; language. A step-by-step guide is coming.</li>
             <li>Don't use Rufus options to bypass hardware checks.</li>
-            <li>Setup logs in automatically as the local Administrator. To skip that, delete <code>autounattend.xml</code> from the ISO root.</li>
+            <li>Setup logs in automatically as the local Administrator. The <code>autounattend.xml</code> file at the ISO root does that, and it also sets the language and region, skips Setup's hardware checks and more. Deleting it removes all of those settings, not only the automatic sign-in.</li>
             <li>All-in-one installs need internet (Office and Chrome download during setup). Preinstalled images work offline.</li>
             <li>If you downloaded a Windows image from me and need help installing or upgrading it, <a href="https://help.pcninja.pro/en/contact/">contact me for PcNinja support</a>.</li>
             <li>Only need Office? Use <a href="https://wintool.pcninja.pro/">WinTool</a>: Office, Windows Update and Windows upgrades in one app.</li>
@@ -131,6 +141,7 @@ if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
         <li><a href="https://www.pcninja.pro/">PcNinja home</a></li>
         <li><a href="https://help.pcninja.pro/en/">Remote support</a></li>
         <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        <li><a href="/guide/">Technician guide</a></li>
         <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
       </ul>
     </div>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Captura con WDS y solución de problemas - Guía técnica de PcNinja</title>
+  <meta name="description" content="Capturar con WDS un equipo de referencia con Windows 11 tras Sysprep, averiguar por qué el asistente no muestra el volumen de Windows y qué significa la retirada de WDS por parte de Microsoft.">
+  <link rel="canonical" href="https://win11.pcninja.pro/es/guide/wds/">
+  <link rel="alternate" hreflang="en" href="https://win11.pcninja.pro/guide/wds/">
+  <link rel="alternate" hreflang="es" href="https://win11.pcninja.pro/es/guide/wds/">
+  <link rel="alternate" hreflang="he" href="https://win11.pcninja.pro/he/guide/wds/">
+  <link rel="alternate" hreflang="x-default" href="https://win11.pcninja.pro/guide/wds/">
+  <meta property="og:title" content="Captura con WDS y solución de problemas - Guía técnica de PcNinja">
+  <meta property="og:description" content="Capturar con WDS un equipo de referencia con Windows 11 tras Sysprep, averiguar por qué el asistente no muestra el volumen de Windows y qué significa la retirada de WDS por parte de Microsoft.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://win11.pcninja.pro/es/guide/wds/">
+  <meta property="og:image" content="https://www.pcninja.pro/assets/logo-512.png">
+  <meta name="theme-color" content="#012456">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script>(function(){var P={en:'/',es:'/es/',he:'/he/'},K='pcninja-lang',s=null,q=/[?&]lang=(en|es|he)\b/.exec(location.search);
+try{if(q){localStorage.setItem(K,q[1]);}s=localStorage.getItem(K);}catch(e){}
+if(q){history.replaceState(null,'',location.pathname+location.hash);return;}
+if(location.pathname!=='/')return;
+if(!s){var L=navigator.languages||[navigator.language||''];for(var i=0;i<L.length;i++){var c=String(L[i]).slice(0,2).toLowerCase();if(c==='iw')c='he';if(P[c]){s=c;break;}}}
+if(s&&s!=='en'&&P[s])location.replace(P[s]+location.hash);})();</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="/es/"><img src="/assets/logo.png" alt="" width="40" height="40"><span>Win11 Pc Ninja</span></a>
+      <div class="menus">
+        <ul class="nav">
+          <li><a href="https://www.pcninja.pro/es/">PcNinja</a></li>
+          <li><a href="https://help.pcninja.pro/es/">Soporte remoto</a></li>
+          <li><a href="https://wintool.pcninja.pro/">WinTool</a></li>
+        </ul>
+        <ul class="langs" aria-label="Language"><li><a href="/guide/wds/?lang=en" hreflang="en" lang="en">EN</a></li><li><a href="/es/guide/wds/?lang=es" hreflang="es" lang="es" aria-current="true">ES</a></li><li><a href="/he/guide/wds/?lang=he" hreflang="he" lang="he">עב</a></li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="guide-hero">
+      <div class="wrap">
+        <ol class="crumbs"><li><a href="/es/">ISOs de Windows</a></li><li><a href="/es/guide/">Guía técnica</a></li></ol>
+        <h1>Captura con WDS y solución de problemas</h1>
+        <p class="lede">Paso 4 de la guía técnica: capturar el equipo de referencia generalizado con Windows Deployment Services, y qué revisar cuando el asistente de captura no muestra el volumen de Windows.</p>
+      </div>
+    </div>
+    <div class="wrap guide">
+      <nav class="toc" aria-label="En esta página">
+        <h2>En esta página</h2>
+        <ol>
+          <li><a href="#capture">Capturar el equipo de referencia</a></li>
+          <li><a href="#volume">No aparece el volumen de Windows</a></li>
+          <li><a href="#status">WDS hoy: qué admite Microsoft</a></li>
+        </ol>
+      </nav>
+      <article class="doc">
+        <section id="capture">
+          <h2>Capturar el equipo de referencia</h2>
+<p>Después de <code>sysprep /generalize /oobe /shutdown</code>, arranca el equipo de referencia desde la red, no desde su disco, y elige la imagen de arranque de captura. En el asistente de captura:</p>
+<ol>
+<li>Elige el volumen de Windows que vas a capturar.</li>
+<li>Escribe el nombre de imagen que verán los usuarios, por ejemplo <code>Windows 11 Pro Full</code>, y una descripción.</li>
+<li>Elige dónde guardar el WIM y si quieres subirlo al servidor WDS.</li>
+</ol>
+<p>El resultado será el índice 1 (Completa) en <a href="/es/guide/#assemble">el paso 5 de la guía</a>.</p>
+        </section>
+        <section id="volume">
+          <h2>No aparece el volumen de Windows</h2>
+<p>Si el asistente no muestra el volumen de Windows, averigua primero cuál de estos dos problemas tienes:</p>
+<div class="tbl"><table>
+<thead><tr><th>Lo que muestra diskpart</th><th>Causa probable</th><th>Qué hacer</th></tr></thead>
+<tbody>
+<tr><td><code>list disk</code> no muestra el disco</td><td>El entorno de captura no tiene controlador para la controladora de almacenamiento.</td><td>Añade el controlador de almacenamiento correcto a la imagen de arranque de captura. No cambies ninguna partición.</td></tr>
+<tr><td>El disco y la partición de Windows están, pero la partición no tiene una letra de unidad utilizable</td><td>La partición existe, pero el entorno de captura no la monta con letra.</td><td>Examínala primero (abajo). Cambia solo la partición que identificaste como Windows.</td></tr>
+</tbody></table></div>
+<h3>Examina antes de cambiar nada</h3>
+<p>Abre un símbolo del sistema en el entorno de captura (<kbd>Shift</kbd>+<kbd>F10</kbd>) y mira el disco, el tipo de partición y sus atributos. El texto después de las flechas es una nota: no lo escribas.</p>
+<figure class="code"><figcaption class="lbl">diskpart, in the capture environment</figcaption><pre dir="ltr"><code>diskpart
+list disk
+select disk 0            &lt;- the disk you identified; 0 is only an example
+list partition
+select partition 3       &lt;- the Windows partition you identified; 3 is only an example
+detail partition         &lt;- read Type, Hidden, Required, Attrib and the volume line
+list volume</code></pre></figure>
+<p>En un disco GPT, el <b>Type</b> de la partición indica qué es cada una:</p>
+<div class="tbl"><table>
+<thead><tr><th>GUID de tipo</th><th>Partición</th><th>¿Tocarla?</th></tr></thead>
+<tbody>
+<tr><td><code>ebd0a0a2-b9e5-4433-87c0-68b6b72699c7</code></td><td>Datos básicos: la partición de Windows (y otras de datos)</td><td>Solo la que identificaste como Windows</td></tr>
+<tr><td><code>c12a7328-f81f-11d2-ba4b-00a0c93ec93b</code></td><td>Partición de sistema EFI</td><td>No</td></tr>
+<tr><td><code>e3c9e316-0b5c-4db8-817d-f92df00215ae</code></td><td>Reservada de Microsoft (MSR)</td><td>No</td></tr>
+<tr><td><code>de94bba4-06d1-4d40-a16a-bfd50179d6ac</code></td><td>Recuperación</td><td>No</td></tr>
+</tbody></table></div>
+<p>Confirma que es la partición de Windows por su tamaño y su tipo, y con <code>list volume</code> (sistema de archivos NTFS). Después lee sus atributos en <code>detail partition</code>: <i>Hidden</i>, <i>Required</i>, <i>No default drive letter</i>.</p>
+<h3>La solución que uso</h3>
+<div class="callout lab"><b>De mi laboratorio</b><p>Cuando lo he diagnosticado en la partición de Windows identificada, borro sus atributos GPT, le asigno una letra de unidad y en el asistente pulso <b>Atrás</b> y luego <b>Siguiente</b> para que vuelva a buscar los volúmenes. En un equipo fue el disco 0, partición 3. Es un ejemplo, no un número para copiar.</p></div>
+<figure class="code"><figcaption class="lbl">diskpart - only on the identified Windows partition</figcaption><pre dir="ltr"><code>select disk 0            &lt;- same example disk as above
+select partition 3       &lt;- same example partition: check it again before changing it
+gpt attributes=0x0000000000000000
+assign letter=W
+detail partition         &lt;- confirm: no Hidden / No default drive letter, volume now W
+exit</code></pre></figure>
+<div class="callout warn"><b>Comprueba esto</b>
+<ul>
+<li>Nunca copies un número de partición de una guía. Selecciona el disco y la partición que identificaste en <b>este</b> equipo, y vuelve a revisar <code>detail partition</code> antes de cambiarla.</li>
+<li>No toques las particiones EFI, MSR y de recuperación. Cambiarlas puede impedir que el equipo arranque o romper la recuperación de Windows.</li>
+<li>En un disco MBR (un equipo de referencia con Legacy BIOS) no hay atributos GPT. Revisa <code>list volume</code> y solo asigna una letra.</li>
+</ul></div>
+        </section>
+        <section id="status">
+          <h2>WDS hoy: qué admite Microsoft</h2>
+<p>WDS es antiguo y Microsoft lo está retirando paso a paso. Lo que dice hoy la <a href="https://learn.microsoft.com/es-es/windows/deployment/wds-boot-support">página de Microsoft sobre WDS y boot.wim</a>:</p>
+<ul>
+<li><b>En desuso.</b> WDS queda en desuso a partir de la versión de Windows Server posterior a Windows Server 2025. Incluye el rol, sus herramientas y su arranque PXE.</li>
+<li><b>La instalación de Windows 11 mediante WDS está bloqueada.</b> Usar el <code>boot.wim</code> del medio de instalación para ejecutar Windows Setup en modo WDS no está admitido para Windows 11, así que no se puede hacer un despliegue completo de Windows 11 solo con WDS.</li>
+<li><b>El arranque PXE de imágenes de arranque personalizadas sigue funcionando.</b> Microsoft dice que el cambio no afecta al arranque PXE con imágenes de arranque personalizadas.</li>
+<li><b>Despliegue sin intervención.</b> Desde la versión de abril de 2026, WDS ya no admite por defecto el despliegue sin intervención (hands-free). Microsoft enlaza su guía de refuerzo desde la misma página.</li>
+</ul>
+<p>La página de Microsoft no dice si las imágenes de captura están incluidas. Considero que el estado de soporte de este flujo de captura es <b>desconocido</b>. Las versiones de mi laboratorio también figuran aquí como desconocidas hasta que las confirme:</p>
+<div class="tbl"><table>
+<tbody>
+<tr><td>Versión del servidor WDS</td><td>Desconocida</td></tr>
+<tr><td>Versión de la imagen de arranque de la que se creó la imagen de captura</td><td>Desconocida</td></tr>
+</tbody></table></div>
+<div class="nextprev"><a class="btn btn-line" href="/es/guide/">Volver a la guía técnica</a><a class="btn btn-line" href="/es/">Volver a las descargas</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Win11 Pc Ninja</span>
+      <ul>
+        <li><a href="/es/">ISOs de Windows</a></li>
+        <li><a href="https://www.pcninja.pro/es/">Inicio PcNinja</a></li>
+        <li><a href="https://help.pcninja.pro/es/">Soporte remoto</a></li>
+        <li><a href="https://github.com/JavierTorresFelendler">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

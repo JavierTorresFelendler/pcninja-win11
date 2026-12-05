@@ -105,6 +105,63 @@ td.type { color: var(--muted); }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: #fff; text-decoration: underline; }
 
+/* How the ISOs are built (download page) */
+.howto { background: var(--card); border: 1px solid var(--rule); border-inline-start: 4px solid var(--ninja); border-radius: 6px; padding: 20px 22px; }
+.howto h2 { font-size: 22px; margin-bottom: 6px; }
+.howto p { color: var(--muted); max-width: 46em; }
+.howto .links { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; }
+
+/* Technician guide */
+.guide-hero { background: var(--console); color: #fff; padding-block: 30px 36px; }
+.guide-hero .crumbs { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; color: var(--soft); margin-bottom: 10px; }
+.guide-hero .crumbs li + li::before { content: "/"; margin-inline-end: 8px; color: #6f86a8; }
+.guide-hero .crumbs a { color: var(--soft); }
+.guide-hero h1 { font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; margin-bottom: 10px; }
+.guide-hero .lede { color: var(--soft); max-width: 46em; }
+.guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px; align-items: start; padding-block: 36px 56px; }
+.toc { position: sticky; top: 16px; font-size: 15px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+.toc ol { list-style: none; display: grid; gap: 2px; }
+.toc a { display: block; padding: 3px 0; text-decoration: none; color: var(--ink); }
+.toc a:hover { color: var(--ninja); }
+.doc { max-width: 760px; }
+.doc > section { padding: 0; margin-bottom: 40px; scroll-margin-top: 16px; }
+.doc h2 { font-size: 26px; margin-bottom: 12px; }
+.doc h3 { font-size: 20px; margin-block: 22px 8px; }
+.doc p, .doc ul, .doc ol { margin-bottom: 12px; }
+.doc ul, .doc ol { padding-inline-start: 24px; }
+.doc li { margin-bottom: 4px; }
+.doc a { color: #0b5cc2; }
+.doc .step { font-family: var(--mono); font-size: 14px; color: var(--ninja); display: block; margin-bottom: 2px; }
+code, kbd, pre { font-family: var(--mono); direction: ltr; unicode-bidi: isolate; }
+.doc code, .doc kbd { overflow-wrap: anywhere; font-size: 0.88em; background: #e8edf3; border-radius: 3px; padding: 1px 5px; }
+.doc kbd { border: 1px solid #c3ccd8; border-bottom-width: 2px; background: var(--card); }
+.code { margin: 8px 0 16px; border-radius: 6px; overflow: hidden; background: var(--console); }
+.code .lbl { display: block; font-family: var(--mono); font-size: 13px; color: #8cc0ff; background: #0b3a7a; padding: 5px 14px; text-align: left; }
+.code pre { color: var(--console-ink); padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.55; text-align: left; tab-size: 2; }
+.code pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+.callout { border-radius: 6px; padding: 14px 18px; margin-block: 10px 16px; border: 1px solid var(--rule); background: var(--card); }
+.callout > b:first-child { display: block; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout.lab { border-color: #9cc5f5; background: #eef5ff; }
+.callout.lab > b:first-child { color: #0b5cc2; }
+.callout.warn { border-color: #f0d28a; background: var(--warn-bg); color: var(--warn); }
+.callout.check > b:first-child { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 15px; }
+.legend span { border-radius: 4px; padding: 2px 10px; border: 1px solid var(--rule); background: var(--card); }
+.legend .lab { border-color: #9cc5f5; background: #eef5ff; }
+.legend .ex { background: var(--console); color: var(--console-ink); border-color: var(--console); }
+.doc table { min-width: 0; font-size: 15px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--rule); }
+.doc th, .doc td { padding: 8px 12px; vertical-align: top; }
+.doc .tbl { margin-bottom: 14px; }
+.doc .tbl table { margin-bottom: 0; border: 0; }
+.nextprev { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 18px; }
+
+@media (max-width: 900px) {
+  .guide { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .toc { position: static; }
+}
+
 @media (max-width: 760px) {
   .opts { grid-template-columns: 1fr; }
 }
