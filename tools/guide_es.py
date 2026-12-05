@@ -90,7 +90,7 @@ GUIDE = dict(
 '''),
 ("assemble", "5. Montar el WIM de tres índices", '''
 <span class="step">Paso 5</span>
-<p>El orden importa, porque el número de índice es el número de opción en la instalación:</p>
+<p>El orden importa, porque el número de índice es el número de opción en la instalación. Este ejemplo sigue una de mis builds Preinstaladas 3 en 1:</p>
 <ol>
 <li>Copia la <b>captura completa de WDS</b> como WIM de trabajo combinado. Ya aporta el <b>índice 1 (Completa)</b>.</li>
 <li>Añade la carpeta de la <b>Básica preparada</b> como <b>índice 2</b>.</li>
@@ -99,6 +99,7 @@ GUIDE = dict(
 [[code:assemble]]
 <p><code>/ImageFile</code> es el <b>archivo</b> WIM en el que escribe DISM. <code>/CaptureDir</code> es una <b>carpeta</b> con archivos de Windows, aquí una imagen montada. Para añadir desde un archivo WIM primero lo montas, como arriba. Da a cada índice un nombre legible y después verifica los tres:</p>
 [[code:verify_3]]
+<div class="callout lab"><b>[[ui:lab]]</b><p>Cambio el orden entre builds a propósito, como un pequeño huevo de pascua: a veces la opción limpia va primero y la más personalizada al final, y a veces al revés. No des por hecho el número de índice de ninguna imagen de PcNinja, tampoco de la All-in-one. Lista las imágenes con <code>dism /Get-WimInfo</code>, busca la opción por su <b>nombre</b> y solo entonces usa su índice.</p></div>
 '''),
 ("split", "6. Dividir antes de crear la ISO", '''
 <span class="step">Paso 6</span>

@@ -237,7 +237,7 @@ rem Then PXE-boot into the Capture Wizard, not from the disk</code></pre></figur
         <section id="assemble">
           <h2>5. להרכיב WIM עם שלושה אינדקסים</h2>
 <span class="step">שלב 5</span>
-<p>הסדר חשוב, כי מספר האינדקס הוא מספר האפשרות בהתקנה:</p>
+<p>הסדר חשוב, כי מספר האינדקס הוא מספר האפשרות בהתקנה. הדוגמה כאן היא לפי אחד מה-Builds של <bdi dir="ltr">3-in-1</bdi> המותקן מראש שלי:</p>
 <ol>
 <li>מעתיקים את <b>הלכידה המלאה מ-WDS</b> כקובץ ה-WIM המשולב לעבודה. היא כבר מספקת את <b>אינדקס 1 (מלאה)</b>.</li>
 <li>מוסיפים את תיקיית <b>הבסיסית המוכנה</b> כ<b>אינדקס 2</b>.</li>
@@ -261,10 +261,13 @@ if ($LASTEXITCODE -ne 0) { throw "Append Vanilla failed: $LASTEXITCODE" }
 dism /Unmount-Image /MountDir:"$Mount\vanilla" /Discard</code></pre></figure>
 <p><code>/ImageFile</code> הוא <b>קובץ</b> ה-WIM ש-DISM כותב אליו. <code>/CaptureDir</code> הוא <b>תיקייה</b> מלאה בקובצי Windows, כאן Image טעון. כדי להוסיף מקובץ WIM, טוענים אותו קודם, כמו למעלה. תנו לכל אינדקס שם קריא, ואז בדקו את שלושתם:</p>
 <figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>dism /Get-WimInfo /WimFile:"$Work\3in1.wim"
-# Expect exactly three images, in this order:
+# Expect exactly three images. In this worked example:
 #   Index 1  Full      (the name you typed in the WDS capture wizard)
 #   Index 2  Windows 11 Pro Basic
-#   Index 3  Windows 11 Pro Vanilla</code></pre></figure>
+#   Index 3  Windows 11 Pro Vanilla
+# The order can differ between builds: find each option by its Name,
+# then use that Index.</code></pre></figure>
+<div class="callout lab"><b>מהמעבדה שלי</b><p>אני משנה בכוונה את הסדר בין Builds, כמו ביצת פסחא קטנה: לפעמים האפשרות הנקייה ראשונה והמותאמת ביותר אחרונה, ולפעמים להפך. אל תניחו מספר אינדקס לאף Image של PcNinja, גם לא ל-All-in-one. מציגים את ה-Images עם <code>dism /Get-WimInfo</code>, מזהים את האפשרות לפי <b>השם</b> שלה, ורק אז משתמשים באינדקס שלה.</p></div>
         </section>
         <section id="split">
           <h2>6. לפצל לפני שבונים את ה-ISO</h2>

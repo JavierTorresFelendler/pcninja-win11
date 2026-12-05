@@ -128,10 +128,12 @@ if ($LASTEXITCODE -ne 0) { throw "Append Vanilla failed: $LASTEXITCODE" }
 dism /Unmount-Image /MountDir:"$Mount\vanilla" /Discard'''),
 
 "verify_3": ("PowerShell (admin)", r'''dism /Get-WimInfo /WimFile:"$Work\3in1.wim"
-# Expect exactly three images, in this order:
+# Expect exactly three images. In this worked example:
 #   Index 1  Full      (the name you typed in the WDS capture wizard)
 #   Index 2  Windows 11 Pro Basic
-#   Index 3  Windows 11 Pro Vanilla'''),
+#   Index 3  Windows 11 Pro Vanilla
+# The order can differ between builds: find each option by its Name,
+# then use that Index.'''),
 
 "split": ("PowerShell (admin)", r'''# Replace the single install image in the media tree with split parts
 Remove-Item "$Media\sources\install.wim", "$Media\sources\install.esd" -ErrorAction SilentlyContinue

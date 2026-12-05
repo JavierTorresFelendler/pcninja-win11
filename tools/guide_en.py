@@ -91,7 +91,7 @@ GUIDE = dict(
 '''),
 ("assemble", "5. Assemble the three-index WIM", '''
 <span class="step">Step 5</span>
-<p>The order matters, because the index number is the option number in setup:</p>
+<p>The order matters, because the index number is the option number in setup. This worked example follows one of my Preinstalled 3-in-1 builds:</p>
 <ol>
 <li>Copy the <b>full WDS capture</b> to the combined working WIM. It already supplies <b>index 1 (Full)</b>.</li>
 <li>Append the <b>prepared Basic</b> folder as <b>index 2</b>.</li>
@@ -100,6 +100,7 @@ GUIDE = dict(
 [[code:assemble]]
 <p><code>/ImageFile</code> is the WIM <b>file</b> that DISM writes to. <code>/CaptureDir</code> is a <b>folder</b> full of Windows files, here a mounted image. To append from a WIM file you mount it first, as above. Give every index a name people can read, then verify all three:</p>
 [[code:verify_3]]
+<div class="callout lab"><b>[[ui:lab]]</b><p>I change the order between builds on purpose, as a small Easter egg: sometimes the clean option comes first and the most customized one last, sometimes the reverse. Do not assume an index number for any PcNinja image, including the All-in-one. List the images with <code>dism /Get-WimInfo</code>, find the option by its <b>name</b>, and only then use its index.</p></div>
 '''),
 ("split", "6. Split before you master the ISO", '''
 <span class="step">Step 6</span>

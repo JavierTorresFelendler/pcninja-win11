@@ -237,7 +237,7 @@ rem Then PXE-boot into the Capture Wizard, not from the disk</code></pre></figur
         <section id="assemble">
           <h2>5. Montar el WIM de tres índices</h2>
 <span class="step">Paso 5</span>
-<p>El orden importa, porque el número de índice es el número de opción en la instalación:</p>
+<p>El orden importa, porque el número de índice es el número de opción en la instalación. Este ejemplo sigue una de mis builds Preinstaladas 3 en 1:</p>
 <ol>
 <li>Copia la <b>captura completa de WDS</b> como WIM de trabajo combinado. Ya aporta el <b>índice 1 (Completa)</b>.</li>
 <li>Añade la carpeta de la <b>Básica preparada</b> como <b>índice 2</b>.</li>
@@ -261,10 +261,13 @@ if ($LASTEXITCODE -ne 0) { throw "Append Vanilla failed: $LASTEXITCODE" }
 dism /Unmount-Image /MountDir:"$Mount\vanilla" /Discard</code></pre></figure>
 <p><code>/ImageFile</code> es el <b>archivo</b> WIM en el que escribe DISM. <code>/CaptureDir</code> es una <b>carpeta</b> con archivos de Windows, aquí una imagen montada. Para añadir desde un archivo WIM primero lo montas, como arriba. Da a cada índice un nombre legible y después verifica los tres:</p>
 <figure class="code"><figcaption class="lbl">PowerShell (admin)</figcaption><pre dir="ltr"><code>dism /Get-WimInfo /WimFile:"$Work\3in1.wim"
-# Expect exactly three images, in this order:
+# Expect exactly three images. In this worked example:
 #   Index 1  Full      (the name you typed in the WDS capture wizard)
 #   Index 2  Windows 11 Pro Basic
-#   Index 3  Windows 11 Pro Vanilla</code></pre></figure>
+#   Index 3  Windows 11 Pro Vanilla
+# The order can differ between builds: find each option by its Name,
+# then use that Index.</code></pre></figure>
+<div class="callout lab"><b>De mi laboratorio</b><p>Cambio el orden entre builds a propósito, como un pequeño huevo de pascua: a veces la opción limpia va primero y la más personalizada al final, y a veces al revés. No des por hecho el número de índice de ninguna imagen de PcNinja, tampoco de la All-in-one. Lista las imágenes con <code>dism /Get-WimInfo</code>, busca la opción por su <b>nombre</b> y solo entonces usa su índice.</p></div>
         </section>
         <section id="split">
           <h2>6. Dividir antes de crear la ISO</h2>
