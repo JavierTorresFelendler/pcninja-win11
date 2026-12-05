@@ -192,9 +192,15 @@ WDS = dict(
 <ol>
 <li>Elige el volumen de Windows que vas a capturar.</li>
 <li>Escribe el nombre de imagen que verán los usuarios, por ejemplo <code>Windows 11 Pro Full</code>, y una descripción.</li>
-<li>Elige dónde guardar el WIM y si quieres subirlo al servidor WDS.</li>
+<li>Guarda el WIM en una carpeta compartida de red, en este orden:
+<ol type="a">
+<li>Activa la opción de subir la imagen al servidor WDS, conéctate y escribe las credenciales que pide el asistente.</li>
+<li>Solo después de esa conexión, elige como destino del archivo de captura una carpeta compartida con permiso de escritura en el equipo que aloja las máquinas virtuales, por ejemplo <code>\\\\vmhost\\captures\\Win11-Pro-Full.wim</code>.</li>
+<li>Vuelve a desactivar la opción de subida a WDS, comprueba que la ruta de la carpeta compartida sigue seleccionada y empieza la captura.</li>
+</ol></li>
 </ol>
-<p>El resultado será el índice 1 (Completa) en <a href="[[guide]]#assemble">el paso 5 de la guía</a>.</p>
+<div class="callout lab"><b>[[ui:lab]]</b><p>En mi entorno de captura, elegir el destino de red antes de esa conexión no funciona; por eso me conecto primero. Además, para mí guardar en la carpeta compartida es más rápido que subir directamente a WDS.</p></div>
+<p>El WIM queda guardado en la carpeta compartida del equipo anfitrión, y puedes importarlo a WDS más tarde si quieres. También es la captura completa que será el índice 1 (Completa) en <a href="[[guide]]#assemble">el paso 5 de la guía</a>, donde el ejemplo la llama <code>capture-full.wim</code>.</p>
 '''),
 ("volume", "No aparece el volumen de Windows", '''
 <p>Si el asistente sigue sin mostrar el volumen de Windows, usa como alternativa los pasos de abajo en el entorno de captura. Averigua primero cuál de estos dos problemas tienes:</p>

@@ -155,6 +155,7 @@ code, kbd, pre { font-family: var(--mono); direction: ltr; unicode-bidi: isolate
 .doc th, .doc td { padding: 8px 12px; vertical-align: top; }
 .doc .tbl { margin-bottom: 14px; }
 .doc .tbl table { margin-bottom: 0; border: 0; }
+html[lang="he"] .doc ol[type="a"] { list-style-type: hebrew; }
 .nextprev { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 18px; }
 
 @media (max-width: 900px) {

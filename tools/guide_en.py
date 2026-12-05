@@ -193,9 +193,15 @@ WDS = dict(
 <ol>
 <li>Choose the Windows volume to capture.</li>
 <li>Type the image name users will see, for example <code>Windows 11 Pro Full</code>, and a description.</li>
-<li>Choose where to save the WIM, and whether to upload it to the WDS server.</li>
+<li>Save the WIM to a network share, in this order:
+<ol type="a">
+<li>Turn on the option to upload the image to the WDS server, connect, and enter the credentials the wizard asks for.</li>
+<li>Only after that connection, set the capture file destination to a writable share on the computer that hosts the VMs, for example <code>\\\\vmhost\\captures\\Win11-Pro-Full.wim</code>.</li>
+<li>Turn the WDS upload option off again, check that the share path is still selected, and start the capture.</li>
+</ol></li>
 </ol>
-<p>The result becomes index 1 (Full) in <a href="[[guide]]#assemble">step 5 of the guide</a>.</p>
+<div class="callout lab"><b>[[ui:lab]]</b><p>In my capture environment, choosing the network destination before that connection does not work, which is why I connect first. Saving to the share is also faster for me than uploading straight to WDS.</p></div>
+<p>The WIM is saved on the host's share, and you can import it into WDS later if you want. It is also the full capture that becomes index 1 (Full) in <a href="[[guide]]#assemble">step 5 of the guide</a>, where the sample calls it <code>capture-full.wim</code>.</p>
 '''),
 ("volume", "The Windows volume is missing", '''
 <p>If the wizard still does not list the Windows volume, use the steps below in the capture environment as a fallback. First find out which of two problems you have:</p>
