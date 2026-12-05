@@ -119,7 +119,7 @@ GUIDE = dict(
 <li><code>-m</code> ignora el límite de tamaño de la imagen, <code>-o</code> guarda una sola vez los archivos duplicados, <code>-u2</code> escribe solo el sistema de archivos UDF y <code>-udfver102</code> usa UDF 1.02.</li>
 <li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque.</li>
 <li>Igual que mi propio comando, el ejemplo toma los dos archivos de arranque de la carpeta <code>amd64\\Oscdimg</code> del ADK, junto a oscdimg.exe.</li>
-<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>No he ejecutado esta forma en PowerShell.</b> Si Oscdimg la rechaza, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
+<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>Probé esta forma en PowerShell con un árbol de medio mínimo de prueba</b>, también con espacios en las rutas de origen y de salida: Oscdimg 2.56 devolvió 0 y creó la ISO. Esa prueba no cubrió una ISO de instalación completa, el arranque ni un despliegue. Si Oscdimg la rechaza en tu equipo, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
 <li><code>efisys.bin</code> pide "pulsar cualquier tecla" antes de arrancar desde el DVD o la ISO. <code>efisys_noprompt.bin</code> no lo pide.</li>
 </ul>
 <div class="callout lab"><b>[[ui:lab]]</b><p>Cuando un usuario arranca el medio terminado, elige la imagen (Completa, Básica o Vanilla) y el disco de destino. Después la instalación sigue sola hasta el escritorio.</p></div>
@@ -250,11 +250,11 @@ WDS = dict(
 <li><b>El arranque PXE de imágenes de arranque personalizadas sigue funcionando.</b> Microsoft dice que el cambio no afecta al arranque PXE con imágenes de arranque personalizadas.</li>
 <li><b>Despliegue sin intervención.</b> Desde la versión de abril de 2026, WDS ya no admite por defecto el despliegue sin intervención (hands-free). Microsoft enlaza su guía de refuerzo desde la misma página.</li>
 </ul>
-<p>La tabla no trata las imágenes de captura, así que no la uso para valorar el paso de captura. Mi despliegue de referencia usa una de las imágenes de arranque de abajo. Qué build es, y dónde queda en la tabla de Microsoft, está pendiente de confirmar.</p>
+<p>La tabla no trata las imágenes de captura, así que no la uso para valorar el paso de captura. Los orígenes de las imágenes de arranque de abajo están confirmados. Qué servidor WDS, qué build y qué imagen de arranque funcionan juntos en una ejecución concreta, y dónde queda esa combinación en la tabla de Microsoft, todavía no está verificado.</p>
 <h3>Imágenes de arranque en mi laboratorio</h3>
 <div class="tbl"><table>
 <tbody>
-<tr><td>Imágenes de arranque que uso habitualmente</td><td>De Windows Server 2022, de versiones anteriores de Windows 11 o de Windows 10</td></tr>
+<tr><td>Orígenes de las imágenes de arranque que uso habitualmente (confirmado)</td><td>De Windows Server 2022, de versiones anteriores de Windows 11 o de Windows 10</td></tr>
 <tr><td>Sistema operativo del servidor WDS</td><td>Pendiente de confirmar</td></tr>
 <tr><td>Builds exactas de esas imágenes de arranque</td><td>Pendiente de confirmar</td></tr>
 <tr><td>Qué imagen de arranque uso para desplegar y cuál para capturar</td><td>Pendiente de confirmar</td></tr>

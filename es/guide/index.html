@@ -289,7 +289,7 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
           <h2>7. Crear la ISO con Oscdimg</h2>
 <span class="step">Paso 7</span>
 <p>Pon tu archivo de respuesta en la raíz del árbol del medio como <code>Autounattend.xml</code> y crea la ISO con <b>Oscdimg</b> del Windows ADK. Uso <code>-m -o -u2 -udfver102</code> y dos entradas de arranque El Torito: BIOS con <code>etfsboot.com</code> y UEFI con <code>efisys.bin</code>.</p>
-<figure class="code"><figcaption class="lbl">PowerShell (admin) - untested sample</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - tested on a minimal fixture</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
 # oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
 # The default ADK path contains spaces ("Program Files (x86)").
@@ -311,7 +311,7 @@ Get-Item $Out | Select-Object Name, Length</code></pre></figure>
 <li><code>-m</code> ignora el límite de tamaño de la imagen, <code>-o</code> guarda una sola vez los archivos duplicados, <code>-u2</code> escribe solo el sistema de archivos UDF y <code>-udfver102</code> usa UDF 1.02.</li>
 <li><code>-bootdata:2</code> indica dos entradas. <code>p0</code> es BIOS, <code>pEF</code> es UEFI, <code>e</code> desactiva la emulación de disquete y <code>b</code> es el archivo de arranque.</li>
 <li>Igual que mi propio comando, el ejemplo toma los dos archivos de arranque de la carpeta <code>amd64\Oscdimg</code> del ADK, junto a oscdimg.exe.</li>
-<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>No he ejecutado esta forma en PowerShell.</b> Si Oscdimg la rechaza, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
+<li><b>Espacios.</b> La ruta predeterminada del ADK tiene espacios, y la página de Oscdimg de Microsoft dice que no se usen espacios en las opciones de arranque. El ejemplo pone comillas alrededor de cada ruta, como se escribiría en cmd, y pasa la línea completa a oscdimg.exe sin cambios. <b>Probé esta forma en PowerShell con un árbol de medio mínimo de prueba</b>, también con espacios en las rutas de origen y de salida: Oscdimg 2.56 devolvió 0 y creó la ISO. Esa prueba no cubrió una ISO de instalación completa, el arranque ni un despliegue. Si Oscdimg la rechaza en tu equipo, copia los dos archivos de arranque a una carpeta sin espacios y apunta <code>$Etfs</code> y <code>$Efi</code> a ella.</li>
 <li><code>efisys.bin</code> pide "pulsar cualquier tecla" antes de arrancar desde el DVD o la ISO. <code>efisys_noprompt.bin</code> no lo pide.</li>
 </ul>
 <div class="callout lab"><b>De mi laboratorio</b><p>Cuando un usuario arranca el medio terminado, elige la imagen (Completa, Básica o Vanilla) y el disco de destino. Después la instalación sigue sola hasta el escritorio.</p></div>

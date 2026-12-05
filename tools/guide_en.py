@@ -120,7 +120,7 @@ GUIDE = dict(
 <li><code>-m</code> ignores the size limit for the image, <code>-o</code> stores duplicate files once, <code>-u2</code> writes a UDF-only file system, <code>-udfver102</code> uses UDF 1.02.</li>
 <li><code>-bootdata:2</code> means two entries. <code>p0</code> is BIOS, <code>pEF</code> is UEFI, <code>e</code> turns off floppy emulation and <code>b</code> is the boot file.</li>
 <li>Like my own command, the sample takes both boot files from the ADK's <code>amd64\\Oscdimg</code> folder, next to oscdimg.exe.</li>
-<li><b>Spaces.</b> The default ADK path contains spaces, and Microsoft's Oscdimg page says not to use spaces in the boot options. The sample puts quotes around each path, the way you would type it in cmd, and passes the whole line to oscdimg.exe unchanged. <b>I have not run this PowerShell form.</b> If Oscdimg rejects it, copy the two boot files to a folder without spaces and point <code>$Etfs</code> and <code>$Efi</code> there.</li>
+<li><b>Spaces.</b> The default ADK path contains spaces, and Microsoft's Oscdimg page says not to use spaces in the boot options. The sample puts quotes around each path, the way you would type it in cmd, and passes the whole line to oscdimg.exe unchanged. <b>I tested this PowerShell form on a minimal test media tree</b>, with spaces in the source and output paths too: Oscdimg 2.56 returned 0 and wrote the ISO. That test did not cover a full installation ISO, booting or a deployment. If Oscdimg rejects it on your machine, copy the two boot files to a folder without spaces and point <code>$Etfs</code> and <code>$Efi</code> there.</li>
 <li><code>efisys.bin</code> asks to "press any key" before booting from the DVD or ISO. <code>efisys_noprompt.bin</code> does not.</li>
 </ul>
 <div class="callout lab"><b>[[ui:lab]]</b><p>When a user boots the finished media, they pick the image (Full, Basic or Vanilla) and the destination disk. After that the installation runs unattended to the desktop.</p></div>
@@ -251,11 +251,11 @@ WDS = dict(
 <li><b>PXE boot of custom boot images still works.</b> Microsoft says the change does not affect PXE booting devices with custom boot images.</li>
 <li><b>Hands-free deployment.</b> Since the April 2026 release, WDS no longer supports hands-free deployment by default. Microsoft links its hardening guidance from the same page.</li>
 </ul>
-<p>The matrix does not cover capture images, so I do not use it to judge the capture step. My reference deployment uses one of the boot images below. Which build that is, and where it sits in Microsoft's matrix, is still being confirmed.</p>
+<p>The matrix does not cover capture images, so I do not use it to judge the capture step. The boot image sources below are confirmed. Which WDS host, build and boot image work together in a particular run, and where that combination sits in Microsoft's matrix, is not verified yet.</p>
 <h3>Boot images in my lab</h3>
 <div class="tbl"><table>
 <tbody>
-<tr><td>Boot images I use regularly</td><td>From Windows Server 2022, earlier Windows 11 releases, or Windows 10</td></tr>
+<tr><td>Boot image sources I use regularly (confirmed)</td><td>From Windows Server 2022, earlier Windows 11 releases, or Windows 10</td></tr>
 <tr><td>WDS server operating system</td><td>Not confirmed yet</td></tr>
 <tr><td>Exact builds of those boot images</td><td>Not confirmed yet</td></tr>
 <tr><td>Which boot image I use to deploy and which to capture</td><td>Not confirmed yet</td></tr>

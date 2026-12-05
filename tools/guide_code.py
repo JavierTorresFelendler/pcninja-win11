@@ -142,7 +142,7 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
   "{0,-14} {1,16:N0} bytes  {2}" -f $_.Name, $_.Length, $(if ($_.Length -lt 4GB) { "OK" } else { "TOO BIG" })
 }'''),
 
-"oscdimg": ("PowerShell (admin) - untested sample", r'''Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+"oscdimg": ("PowerShell (admin) - tested on a minimal fixture", r'''Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
 # oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
 # The default ADK path contains spaces ("Program Files (x86)").

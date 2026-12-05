@@ -289,7 +289,7 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
           <h2>7. לבנות את ה-ISO עם Oscdimg</h2>
 <span class="step">שלב 7</span>
 <p>שמים את קובץ התשובות בשורש עץ המדיה בשם <code>Autounattend.xml</code>, ובונים את ה-ISO עם <b>Oscdimg</b> מתוך Windows ADK. אני משתמש ב-<code>-m -o -u2 -udfver102</code> ובשתי רשומות אתחול El Torito: ‏BIOS עם <code>etfsboot.com</code> ו-UEFI עם <code>efisys.bin</code>.</p>
-<figure class="code"><figcaption class="lbl">PowerShell (admin) - untested sample</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - tested on a minimal fixture</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
 # oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
 # The default ADK path contains spaces ("Program Files (x86)").
@@ -311,7 +311,7 @@ Get-Item $Out | Select-Object Name, Length</code></pre></figure>
 <li><code>-m</code> מתעלם ממגבלת הגודל של ה-Image, <code>-o</code> שומר קבצים כפולים פעם אחת, <code>-u2</code> כותב מערכת קבצים UDF בלבד, ו-<code>-udfver102</code> משתמש ב-UDF 1.02.</li>
 <li><code>-bootdata:2</code> אומר שתי רשומות. <code>p0</code> הוא BIOS, ‏<code>pEF</code> הוא UEFI, ‏<code>e</code> מבטל אמולציית דיסקט ו-<code>b</code> הוא קובץ האתחול.</li>
 <li>כמו בפקודה שלי, הדוגמה לוקחת את שני קובצי האתחול מהתיקייה <code>amd64\Oscdimg</code> של ‏ADK, ליד oscdimg.exe.</li>
-<li><b>רווחים.</b> בנתיב ברירת המחדל של ADK יש רווחים, ובעמוד של Microsoft על Oscdimg כתוב לא להשתמש ברווחים באפשרויות האתחול. הדוגמה שמה מירכאות סביב כל נתיב, כמו שמקלידים ב-cmd, ומעבירה את כל השורה ל-oscdimg.exe בלי שינוי. <b>לא הרצתי את הצורה הזו ב-PowerShell.</b> אם Oscdimg לא מקבל אותה, העתיקו את שני קובצי האתחול לתיקייה בלי רווחים והפנו אליה את <code>$Etfs</code> ו-<code>$Efi</code>.</li>
+<li><b>רווחים.</b> בנתיב ברירת המחדל של ADK יש רווחים, ובעמוד של Microsoft על Oscdimg כתוב לא להשתמש ברווחים באפשרויות האתחול. הדוגמה שמה מירכאות סביב כל נתיב, כמו שמקלידים ב-cmd, ומעבירה את כל השורה ל-oscdimg.exe בלי שינוי. <b>בדקתי את הצורה הזו ב-PowerShell על עץ מדיה מינימלי לבדיקה</b>, גם עם רווחים בנתיבי המקור והפלט: ‏Oscdimg 2.56 החזיר 0 ויצר את ה-ISO. הבדיקה הזו לא כללה ISO התקנה מלא, אתחול או התקנה. אם Oscdimg לא מקבל אותה במחשב שלכם, העתיקו את שני קובצי האתחול לתיקייה בלי רווחים והפנו אליה את <code>$Etfs</code> ו-<code>$Efi</code>.</li>
 <li><code>efisys.bin</code> מבקש "press any key" לפני אתחול מה-DVD או מה-ISO. <code>efisys_noprompt.bin</code> לא מבקש.</li>
 </ul>
 <div class="callout lab"><b>מהמעבדה שלי</b><p>כשמשתמש מאתחל מהמדיה המוכנה, הוא בוחר את ה-Image (מלאה, בסיסית או Vanilla) ואת דיסק היעד. מכאן ההתקנה ממשיכה לבד עד שולחן העבודה.</p></div>

@@ -289,7 +289,7 @@ Get-ChildItem "$Media\sources\install*.swm" | ForEach-Object {
           <h2>7. Build the ISO with Oscdimg</h2>
 <span class="step">Step 7</span>
 <p>Put your answer file at the root of the media tree as <code>Autounattend.xml</code>, then master the ISO with <b>Oscdimg</b> from the Windows ADK. I use <code>-m -o -u2 -udfver102</code> and two El Torito boot entries: BIOS with <code>etfsboot.com</code> and UEFI with <code>efisys.bin</code>.</p>
-<figure class="code"><figcaption class="lbl">PowerShell (admin) - untested sample</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
+<figure class="code"><figcaption class="lbl">PowerShell (admin) - tested on a minimal fixture</figcaption><pre dir="ltr"><code>Copy-Item "$Build\Autounattend.xml" "$Media\Autounattend.xml"   # your own sanitized answer file
 
 # oscdimg.exe and both boot files come from the ADK's amd64\Oscdimg folder.
 # The default ADK path contains spaces ("Program Files (x86)").
@@ -311,7 +311,7 @@ Get-Item $Out | Select-Object Name, Length</code></pre></figure>
 <li><code>-m</code> ignores the size limit for the image, <code>-o</code> stores duplicate files once, <code>-u2</code> writes a UDF-only file system, <code>-udfver102</code> uses UDF 1.02.</li>
 <li><code>-bootdata:2</code> means two entries. <code>p0</code> is BIOS, <code>pEF</code> is UEFI, <code>e</code> turns off floppy emulation and <code>b</code> is the boot file.</li>
 <li>Like my own command, the sample takes both boot files from the ADK's <code>amd64\Oscdimg</code> folder, next to oscdimg.exe.</li>
-<li><b>Spaces.</b> The default ADK path contains spaces, and Microsoft's Oscdimg page says not to use spaces in the boot options. The sample puts quotes around each path, the way you would type it in cmd, and passes the whole line to oscdimg.exe unchanged. <b>I have not run this PowerShell form.</b> If Oscdimg rejects it, copy the two boot files to a folder without spaces and point <code>$Etfs</code> and <code>$Efi</code> there.</li>
+<li><b>Spaces.</b> The default ADK path contains spaces, and Microsoft's Oscdimg page says not to use spaces in the boot options. The sample puts quotes around each path, the way you would type it in cmd, and passes the whole line to oscdimg.exe unchanged. <b>I tested this PowerShell form on a minimal test media tree</b>, with spaces in the source and output paths too: Oscdimg 2.56 returned 0 and wrote the ISO. That test did not cover a full installation ISO, booting or a deployment. If Oscdimg rejects it on your machine, copy the two boot files to a folder without spaces and point <code>$Etfs</code> and <code>$Efi</code> there.</li>
 <li><code>efisys.bin</code> asks to "press any key" before booting from the DVD or ISO. <code>efisys_noprompt.bin</code> does not.</li>
 </ul>
 <div class="callout lab"><b>From my lab</b><p>When a user boots the finished media, they pick the image (Full, Basic or Vanilla) and the destination disk. After that the installation runs unattended to the desktop.</p></div>
